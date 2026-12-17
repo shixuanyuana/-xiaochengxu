@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>赛事云导播 · 小程序接口测试</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#18283f;font:14px/1.6 "Microsoft YaHei",sans-serif}
+header,nav,.row,.between,.item{display:flex;align-items:center;gap:12px}.between,header{justify-content:space-between}
+header{background:white;border-bottom:1px solid #dee5ef;padding:12px 3%;flex-wrap:wrap}strong{font-size:17px}.logo{background:#315ddd;color:white;border-radius:10px;padding:6px 10px}
+button,input,select,textarea{border:1px solid #dce3ee;background:white;border-radius:8px;padding:9px 13px;font:inherit;color:inherit;max-width:100%}
+button,select{cursor:pointer}button:hover,.item:hover{background:#f1f6ff;color:#244fc7}button:disabled{opacity:.5;cursor:wait}
+nav button,aside button{border:none;background:none}nav button.active,aside button.active{background:#eaf0ff;color:#244fc7;font-weight:bold}
+.primary,.primary:hover{background:#315ddd;color:white}.layout{display:grid;grid-template-columns:214px minmax(0,1fr);gap:24px;margin:24px auto;width:94%;max-width:1500px}
+aside,section,article,dialog{border:1px solid #e0e6ef;background:white;border-radius:14px}aside{padding:14px;height:fit-content}
+aside button{display:flex;justify-content:space-between;width:100%;padding:7px 12px}small,.muted,aside span{color:#728199;font-size:13px}
+h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:19px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+article{padding:14px 20px;color:#65748b}article b{font-size:26px;display:block;color:#18283f}.green,.GET{color:#078467!important}.red,.DELETE{color:#cc3950!important}
+section{overflow:hidden}.bar{padding:16px;flex-wrap:wrap}.bar input{width:340px}.item{border-top:1px solid #edf0f5;padding:14px 20px;cursor:pointer}
+.method,.badge{font:bold 12px monospace;background:#eef3fe;color:#315ddd;text-align:center;border-radius:6px;padding:6px;min-width:62px}.GET{background:#e3f7f0}.DELETE{background:#fff0f3}.PUT{background:#fff5df;color:#a66300}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}code{font:13px/1.6 Consolas,monospace;color:#637691;overflow-wrap:anywhere}
+dialog{width:640px;max-width:96%;max-height:92vh;padding:24px;color:inherit}dialog::backdrop{background:#10244b55}
+label{display:block;margin:12px 0;overflow-wrap:anywhere}label input,textarea{display:block;width:100%;margin:5px 0}a{color:#315ddd}
+pre{background:#13243d;color:#e2edff;border-radius:10px;padding:16px;max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{position:sticky;bottom:-24px;background:white;padding:14px 0;border-top:1px solid #e3eaf3}
+#note{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#18283f;color:white;padding:12px 20px;border-radius:10px}#note:empty,#out:empty{display:none}
+@media(max-width:850px){.layout{display:block}aside{display:flex;overflow:auto;margin-bottom:16px}aside button{min-width:max-content;gap:6px}aside p,.group{display:none}.metrics{grid-template-columns:1fr 1fr}.item{flex-wrap:wrap;padding:12px;gap:6px}.between,.row{flex-wrap:wrap}.item .grow{min-width:50%}header{gap:6px}}
+[hidden]{display:none!important}
+#flows section{padding:20px;margin-top:18px}
+#flows .step{border-left:3px solid #d6dfed;margin:14px 0;padding:6px 14px;overflow-wrap:anywhere}
+#flows .step.done{border-color:#078467}
+#flows .step.current{border-color:#315ddd;background:#f5f8ff}
+#flows summary{cursor:pointer;color:#315ddd;padding-top:6px}
+#flowFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:0 16px}
+#flowFields label{margin:6px 0}
+#flows main{min-width:0}
+</style>
+<header><div class="row"><strong class="logo">▶</strong><strong>赛事云导播</strong><span class="muted">小程序自动化</span></div>
+<nav><button id="cases">普通接口测试</button><button id="scenarioTab" disabled>场景接口测试</button><button id="historyTab">运行记录</button></nav>
+<div class="row"><select id="env"><option value="test">测试环境</option><option value="prod">正式环境</option></select><button id="login">账号与登录</button></div></header>
+<div class="layout" id="ordinary"><aside id="side"></aside><main>
+<div class="between"><div><h1 id="heading"></h1><code id="host"></code></div><button class="primary" id="batch">▷ 执行只读套件</button></div>
+<div class="metrics" id="metrics"></div>
+<section><div class="bar row"><input id="search" placeholder="搜索接口名称、路径或目录" type="search"><select id="method"><option value="">全部方法</option><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select>
+<select id="state"><option value="">全部状态</option><option>通过</option><option>失败</option><option>未运行</option></select><small id="count"></small></div><div id="list"></div></section>
+</main></div>
+<div class="layout" id="flows" hidden><aside id="flowMenu"></aside><main id="flowMain"></main></div>
+<dialog id="dlg"></dialog><div id="note" role="status"></div>
+<script>
+const $=s=>document.getElementById(s), dlg=$('dlg'), env=()=>$('env').value
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let all=[],hosts={},logs=[],group='全部接口',past=false,busy=false
+const tokens={},drafts={},latest={}
+const find=id=>all.find(c=>c.id===id), status=r=>!r?'未运行':r.ok?'通过':'失败'
+async function api(path,payload){
+ const r=await fetch('/api/'+path,payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})
+ const data=await r.json()
+ if(!r.ok)throw Error(data.detail||'请求失败')
+ return data
+}
+function selection(){
+ const runs=logs.filter(r=>r.env===env())
+ const scoped=all.filter(c=>group==='全部接口'||c.group===group)
+ const rows=past?runs.map(r=>[find(r.case),r]):scoped.map(c=>[c,runs.find(r=>r.case===c.id)])
+ return rows.filter(([c,r])=>c&&scoped.includes(c)&&(! $('method').value||c.method===$('method').value)&&
+ (!$('state').value||status(r)===$('state').value)&&[c.name,c.path,c.group].join(' ').toLowerCase().includes($('search').value.trim().toLowerCase()))
+}
+function render(){
+ $('scenarioTab').disabled=busy||!all.length
+ if(!$('flows').hidden){
+  $('login').textContent=tokens[env()]?'已设置 Token':'账号与登录'
+  $('env').className=env()==='prod'?'red':''
+  renderFlow()
+  return
+ }
+ $('side').innerHTML='<p class="bar muted">业务目录</p>'+['全部接口',...new Set(all.map(c=>c.group))].map(g=>'<button class="'+(g===group?'active':'')+'">'+esc(g)+'<span>'+(g==='全部接口'?all.length:all.filter(c=>c.group===g).length)+'</span></button>').join('')
+ for(const b of $('side').querySelectorAll('button'))b.onclick=()=>{group=b.firstChild.textContent;render()}
+ $('heading').textContent=past?'运行记录 · '+group:group
+ $('host').textContent=hosts[env()]
+ $('env').className=env()==='prod'?'red':''
+ $('login').textContent=tokens[env()]?'已设置 Token':'账号与登录'
+ $('cases').className=past?'':'active';$('historyTab').className=past?'active':''
+ const rows=selection(), pass=rows.filter(([,r])=>r?.ok).length,fail=rows.filter(([,r])=>r&&!r.ok).length
+ $('metrics').innerHTML=[[past?'运行次数':'接口用例',rows.length],['通过',pass,'green'],['失败',fail,'red'],[past?'累计耗时 (ms)':'未运行',past?rows.reduce((s,[,r])=>s+r.ms,0):rows.length-pass-fail]].map(([t,v,k])=>'<article>'+t+'<b class="'+k+'">'+v+'</b></article>').join('')
+ $('count').textContent='共 '+rows.length+' 条'
+ $('batch').hidden=past
+ $('batch').disabled=busy||!rows.some(([c])=>c.safe)
+ $('list').innerHTML=rows.map(([c,r])=>`<div class="item"><span class="method ${c.method}">${c.method}</span><div class="grow"><b>${esc(c.name)}</b><br><code>${esc(c.path)}</code></div><small class="group">${c.group}</small><small class="${!r?'':r.ok?'green':'red'}">${status(r)} ${r?r.ms+' ms':''}<br>${past?new Date(r.time*1000).toLocaleString():''}</small><button>${past?'查看结果':c.safe?'配置执行':'单独执行'}</button></div>`).join('')||'<p class="bar muted">暂无匹配记录</p>'
+ ;[...$('list').children].forEach((el,i)=>el.onclick=()=>{if(rows[i]&&!busy)openCase(...rows[i])})
+}
+function popup(title,html){
+ dlg.innerHTML='<div class="between"><h2>'+esc(title)+'</h2><button id="close">关闭</button></div>'+html
+ $('close').onclick=()=>dlg.close()
+ if(!dlg.open)dlg.showModal()
+ dlg.scrollTop=0
+}
+function report(r){
+ if(!r)return ''
+ return '<h3 class="'+(r.ok?'green':'red')+'">'+status(r)+' · HTTP '+(r.status||'—')+' · '+r.ms+' ms</h3>'+Object.entries(r.checks).map(([k,v])=>'<span class="'+(v?'green':'red')+'">'+(v?'✓ ':'✗ ')+esc(k)+'</span>　').join('')+(r.body!==undefined?'<pre>'+esc(JSON.stringify(r.body,null,2))+'</pre>':'<p class="muted">历史仅保存断言摘要</p>')
+}
+const key=c=>env()+'_'+c.id, field=f=>f.loc+'.'+f.name
+const isToken=f=>field(f)==='header.token'
+function openCase(c,r){
+ const saved=latest[key(c)]
+ const intro=`<p><code>${c.method} ${esc(c.path)}</code>　<a href="${c.doc}" target="_blank" rel="noopener">Apifox ↗</a></p>`
+ if(past)return popup(c.name,intro+report(r))
+ const values=drafts[key(c)]||{}
+ popup(c.name,intro+`<p class="muted">${esc(c.description)}</p><h3>预期 HTTP ${c.status} · ${c.code===null?'Excel 文件':'code = '+c.code}</h3>
+ <div id="fields">${c.fields.map((f,i)=>`<label>${f.required?'<b class="red">* </b>':''}${esc(f.name)} <small>${f.loc} · ${esc(f.type)}</small>
+ <input autocomplete="off" id="f${i}" type="${isToken(f)?'password':'text'}" value="${esc(isToken(f)?tokens[env()]:values[field(f)]??f.default)}" placeholder="${['array','object'].includes(String(f.type).split(',')[0])?'输入 JSON':'请输入'+esc(f.name)}"><small>${esc(f.hint)}</small></label>`).join('')||'无需参数'}</div>
+ <div id="out">${report(saved||r)}</div><footer class="between"><small>${$('env').selectedOptions[0].text} · ${c.safe?'只读查询':'需确认执行'}</small><button id="go" class="primary">执行用例</button></footer>`)
+ c.fields.forEach((f,i)=>$('f'+i).oninput=e=>{
+  if(isToken(f)){tokens[env()]=e.target.value.trim();render()}
+  else (drafts[key(c)]??={})[field(f)]=e.target.value
+ })
+ $('go').onclick=async()=>{
+  if((!c.safe||env()==='prod')&&!confirm($('env').selectedOptions[0].text+' · '+c.name+'\n可能影响实际业务，确认发送请求？'))return
+  $('go').disabled=true;$('out').textContent='执行中…';busy=true;$('env').disabled=true
+  try{const result=await run(c);$('out').innerHTML=report(result)}
+  catch(e){$('out').textContent=e.message}
+  finally{busy=false;$('env').disabled=false;if($('go'))$('go').disabled=false;render();$('out')?.scrollIntoView()}
+ }
+}
+async function run(c,params){
+ const values=params??{}
+ if(!params)for(const f of c.fields)if(!isToken(f))values[field(f)]=drafts[key(c)]?.[field(f)]??String(f.default??'')
+ const r=await api('run/'+c.id,{env:env(),values,token:tokens[env()]||'',confirmed:true})
+ if(r.token)tokens[env()]=r.token
+ if(r.ok&&c.path==='/api/v1/logout')tokens[env()]=''
+ delete r.token
+ if(!params&&c.group==='认证')delete drafts[key(c)]
+ latest[key(c)]=r
+ const {body,...summary}=r;logs=[summary,...logs].slice(0,100)
+ return r
+}
+$('login').onclick=()=>{
+ if(busy)return
+ popup('账号与登录 · '+$('env').selectedOptions[0].text,`<label>小程序 Token<input type="password" autocomplete="off" id="token" value="${esc(tokens[env()])}"></label><p>填入原值，无需 Bearer 前缀。仅本页有效，清空后保存可移除。</p><br><div class="between"><button id="wx">使用微信 code 登录</button><button class="primary" id="save">保存 Token</button></div>`)
+ $('save').onclick=()=>{tokens[env()]=$('token').value.trim();dlg.close();render()}
+ $('wx').onclick=()=>openCase(find(531316631))
+}
+$('batch').onclick=async()=>{
+ const set=selection().map(([c])=>c).filter(c=>c.safe)
+ if(!confirm($('env').selectedOptions[0].text+' · 执行筛选范围内 '+set.length+' 条只读查询？缺少必填参数将跳过。'))return
+ busy=true;$('env').disabled=true;render()
+ let results=[],passed=0,failed=0
+ for(const c of set){
+  $('note').textContent=(results.length+1)+' / '+set.length+' · '+c.name
+  const missing=c.fields.filter(f=>f.required&&!(isToken(f)?tokens[env()]:drafts[key(c)]?.[field(f)]??f.default)).map(f=>f.name)
+  if(missing.length){results.push([c,'跳过 · 缺少 '+missing.join(', ')]);continue}
+  try{const r=await run(c);if(r.ok)passed++;else failed++;results.push([c,status(r)+' · '+r.ms+' ms'])}
+  catch(e){failed++;results.push([c,e.message])}
+ }
+ busy=false;$('env').disabled=false;$('note').textContent='';render()
+ popup('套件结果',`<h3>通过 ${passed}　失败 ${failed}　跳过 ${set.length-passed-failed}</h3>`+results.map(([c,msg])=>'<div class="item between"><b>'+esc(c.name)+'</b><small>'+esc(msg)+'</small></div>').join(''))
+ dlg.querySelectorAll('.item').forEach((b,i)=>b.onclick=()=>openCase(results[i][0]))
+}
+function workspace(mode){
+ if(busy)return
+ past=mode==='history'
+ $('flows').hidden=mode!=='scenario'
+ $('ordinary').hidden=!$('flows').hidden
+ for(const [id,name] of [['cases','cases'],['historyTab','history'],['scenarioTab','scenario']])$(id).className=mode===name?'active':''
+ $('state').value=''
+ render()
+}
+$('historyTab').onclick=()=>workspace('history')
+$('cases').onclick=()=>workspace('cases')
+$('scenarioTab').onclick=()=>workspace('scenario')
+for(const id of ['env','method','state','search'])$(id).oninput=render
+Promise.all([api('catalog'),api('runs')]).then(([data,r])=>{all=data.cases;hosts=data.env;logs=r;render()}).catch(e=>$('note').textContent=e.message)
+</script><script src="/scenarios.js"></script></html>

@@ -1,0 +1,6775 @@
+[
+  {
+    "id": 531316631,
+    "group": "认证",
+    "name": "微信小程序登录",
+    "method": "POST",
+    "path": "/api/v1/login",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "body",
+        "name": "code",
+        "type": "string",
+        "required": true,
+        "hint": "wx.login返回的一次性登录凭证，不是openid或token",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口，不需要token。前端先调用wx.login取得一次性code，再用本接口换取本系统token。token有效期固定604800秒（7天）；用户未授权手机号或手机号没有匹配后台账号时仍可登录，但user.binding_bound=no，不能访问要求已绑定账号的业务接口。请求为 POST /api/v1/login，body 只传微信 wx.login 返回的 code 字段。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316631e0"
+  },
+  {
+    "id": 531316632,
+    "group": "认证",
+    "name": "获取当前小程序身份",
+    "method": "GET",
+    "path": "/api/v1/me",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "登录接口返回的token原值，不要加Bearer前缀",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序token，只返回小程序身份、后台账号绑定摘要和token时间信息；不返回用户中心业务统计，统计和最近数据请调用GET /api/v1/userInfo。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316632e0"
+  },
+  {
+    "id": 531316633,
+    "group": "认证",
+    "name": "刷新小程序token",
+    "method": "POST",
+    "path": "/api/v1/refresh-token",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "当前仍有效的旧token原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "使用仍然有效的旧token换取新token。刷新成功后旧token立即失效，前端必须原子替换本地token；旧token已经过期时应重新调用登录接口。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316633e0"
+  },
+  {
+    "id": 531316634,
+    "group": "认证",
+    "name": "退出小程序登录",
+    "method": "POST",
+    "path": "/api/v1/logout",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "当前小程序token原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "吊销当前小程序token，不删除wechat_users用户，也不影响绑定的后台账号登录态。前端收到成功响应后应清除本地token和用户缓存。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316634e0"
+  },
+  {
+    "id": 531316635,
+    "group": "认证",
+    "name": "检查小程序token状态",
+    "method": "POST",
+    "path": "/api/v1/check-token",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": false,
+        "hint": "待检查的小程序token原值；不传时返回无效结果",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "兼容接口：token有效和无效都返回HTTP 200，前端必须判断data.valid，不能只判断HTTP状态码或顶层code。token可不传；不传、无效或过期时统一返回valid=false。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316635e0"
+  },
+  {
+    "id": 531316636,
+    "group": "认证",
+    "name": "授权手机号并匹配后台账号",
+    "method": "POST",
+    "path": "/api/v1/bind-phone",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "当前小程序token原值",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "code",
+        "type": "string",
+        "required": true,
+        "hint": "wx.getPhoneNumber返回的一次性code",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序token。前端调用wx.getPhoneNumber取得一次性code，本接口向微信换取手机号并保存到wechat_users，再通过该手机号查询后台user_wx_bindings。接口不会由小程序自动创建后台绑定关系；未匹配到后台账号仍成功保存手机号，返回bound=false，不授予后台权限。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316636e0"
+  },
+  {
+    "id": 531316637,
+    "group": "认证",
+    "name": "使用已保存手机号重新匹配后台账号",
+    "method": "POST",
+    "path": "/api/v1/bind-phone/auto",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "当前小程序token原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序token，不需要请求体。使用wechat_users中已经保存的手机号重新查询后台绑定，适用于管理员新增或调整后台绑定后由小程序主动刷新。不会调用微信手机号接口，也不会创建绑定关系。未匹配到后台账号返回成功和bound=false。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316637e0"
+  },
+  {
+    "id": 531316638,
+    "group": "球局",
+    "name": "我的自动集锦订单分页列表",
+    "method": "GET",
+    "path": "/api/v1/mini/auto-clip-orders",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "当前页码，默认1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页条数，默认15，最多100",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "payment_status",
+        "type": "string",
+        "required": false,
+        "hint": "支付状态：pending待支付、paid已支付、closed已关闭；不传返回全部",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "match_id",
+        "type": "integer",
+        "required": false,
+        "hint": "所购球局ID；仅筛选本人订单，不授予球局访问权",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "当前买家微信登录token原值，不带Bearer前缀",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "time",
+      "data"
+    ],
+    "description": "需要微信登录，普通微信用户无需绑定后台账号。仅返回当前登录openid本人订单，后台账号、上下级及超管身份均不扩大买家范围；禁止传openid、buyer_openid或buyer_wechat_user_id。默认返回pending待支付、paid已支付、closed已关闭全部状态，可按payment_status和match_id组合筛选。按created_at倒序、订单主键倒序稳定分页。仅读取数据库订单快照，不调用微信、不自动关单或改支付状态、不重新读取定价；payment_params始终为null。需要确认最新渠道支付结果时调用GET /api/v1/mini/auto-clip-orders/{orderNo}。球局删除或访问权变化不影响本人支付记录，集锦查看独立校验：原球局范围查看全部，无原权限仅查看本人已支付购买的片段。旧单既无单条关联也无明细时保留原账务，is_buy=false。label随Accept-Language返回中英文。\n可复制请求：GET /api/v",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316638e0"
+  },
+  {
+    "id": 531316639,
+    "group": "球局",
+    "name": "球局自动集锦与当前微信购买状态",
+    "method": "GET",
+    "path": "/api/v1/mini/matches/{id}/auto-clips",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "球局ID；支持原球局范围或本人已购片段查看",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "微信登录token原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "time",
+      "data"
+    ],
+    "description": "多选预展示真实金额读取auto_clip.real_price；test也须配置真实价，整单微信实付仍为0.01。微信登录即可调用，无后台绑定或RBAC按钮要求。拥有原专业球局详情权限（本人已支付且未退款的扫码直播、绑定后台账号原有创建人/场地范围或超管）的用户可查看全部片段；无原球局权限时，按当前openid的已支付集锦订单，仅返回本人已购片段，兼容历史单条关联和合单明细；未付、已关闭、其他人订单及无有效片段关联的旧单不授予查看权。已购查看不授予整场球局或新下单权限。任务元数据取本次可访问片段。不提供退款接口。下载限制由前端执行，未购买仍返回媒体地址。每条片段price在APP_ENV=test时固定0.01元，其余读取system_settings.auto_clip_price；此配置不控制测试价，缺失或非法时503；新版live_highlights每条集锦一行；clips[].is_buy通过live_highlight_id关联当前openid已支付订单计算，不修改共享集锦行",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316639e0"
+  },
+  {
+    "id": 531316640,
+    "group": "球局",
+    "name": "本人自动集锦订单查单",
+    "method": "GET",
+    "path": "/api/v1/mini/auto-clip-orders/{orderNo}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderNo",
+        "type": "string",
+        "required": true,
+        "hint": "ACO前缀29位订单号",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "买家微信登录token原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "time",
+      "data"
+    ],
+    "description": "需微信登录，仅下单openid本人可查，绑定后台账号或超管身份也不能代查别人订单。旧订单既无单条关联也无明细时保留原支付记录，is_buy=false，需人工核对而非自动授予全部片段。不接收客户端支付成功标记，pending单主动查询微信并校验商户、appid、订单号、买家、币种和整数分。已paid/closed直接返回本地状态。球局删除或访问权变化不影响本人查询支付结果，但球局删除后不能查看集锦；球局未删除时无原权限的买家仍可查看本人已购片段。未到期NOTPAY或USERPAYING保留pending；到期NOTPAY只有确认关单成功才返回closed。回调和查单幂等，未知结果503，不虚报支付失败。\n例如GET /api/v1/mini/auto-clip-orders/ACOABCDEFGHIJKLMNOPQRSTUVWXYZ，header token为下单微信登录值。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316640e0"
+  },
+  {
+    "id": 531316641,
+    "group": "球局",
+    "name": "自动集锦统一下单：单条或多条，一次微信支付",
+    "method": "POST",
+    "path": "/api/v1/mini/matches/{id}/auto-clip-orders/batch",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "有权查看的同一球局ID",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "微信登录token原值，不带Bearer前缀",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "video_file_ids",
+        "type": "array",
+        "required": true,
+        "hint": "来自此球局clips的完整视频标识，不可跨球局",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "time",
+      "data"
+    ],
+    "description": "普通微信登录即可，须有原球局查看权，不需要绑定后台账号或后台RBAC按钮。video_file_ids必须是同一球局1至500条不同的完整视频标识；去首尾空格后严格去重，任一非法、未生成或跨球局片段拒绝整单。后端剔除当前openid已购买片段，前端也须对is_buy=true禁选。正常环境按配置单价乘实际新增购买数量支付；test整单固定0.01元，original_amount仍返回明细真实价总额，例如买2条时original_amount=19.80、total_amount=0.01。test也必须配置system_settings.auto_clip_price用于验证真实价。金额均为元字符串，客户端不可指定价格、买家或支付结果。单价和应付金额只在建单时确定，重复提交复用完整相同的待支付集合；与其他待付单部分重叠时409并提示原单号，不能并存重复付款。全部已购时order=null、all_purchased=true，不建零元单、不拉起微信支付。主单和明细同一事务写入，主单确认",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316641e0"
+  },
+  {
+    "id": 531316642,
+    "group": "球局",
+    "name": "获取小程序球局详情",
+    "method": "GET",
+    "path": "/api/v1/mini/matches/{id}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "球局ID",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": false,
+        "hint": "可选小程序token原值；不传或失效仅按游客公开范围读取",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "本入口已统一响应：msg/code/data/time，成功code=200；失败读取msg，校验明细读取data.errors，并同时检查HTTP状态和业务code。同一资源的同等授权使用相同业务数据，不因是否绑定切换完整或精简响应。实际授权范围和业务模式的差异通过值及可见内容表达，字段集合一致。无权或无值的标量/对象为null，列表为空数组。公开观看不授予编辑、删除、设备控制或下载权益。can_manage按本资源原管理权限返回；录像播放结合service_state、content_available及cameras[].orig_play_url判断。不存在404，无观看权限403。原账号授权与本人有效购买授权均复用完整业务数据，同等授权下绑定前后字段值一致，不以绑定状态切换精简版本；仅公开观看按原公开范围输出。列表显式scope=public时只读取公开视图。查看授权不增加编辑、删除、设备控制或退款管理权限。直播matches_type固定为整数，历史数字字符串也统一转换；不因",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316642e0"
+  },
+  {
+    "id": 531316643,
+    "group": "球局",
+    "name": "更新小程序球局",
+    "method": "PUT",
+    "path": "/api/v1/mini/matches/{id}",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "球局 ID",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "matches_name",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "球局名称",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "matches_type",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "球局类型/运动类型：1=篮球，2=足球，3=其他，4=排球",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "shop_id",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "球馆 ID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "stores_id",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "场地 ID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "start_time",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "开始时间",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "end_time",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "结束时间，必须晚于 start_time",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_hot",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否热门：yes 热门，no 普通；仅超管可设置",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "msg",
+      "data",
+      "time"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。只能更新当前绑定后台账号数据范围内且 is_del=0 的球局。修改开始或结束时间时，后台还会校验推流配置类型、同服务器其他球局、预约和订单的时间冲突；is_hot 仅超管身份可修改。成功后 data 返回更新后的球局记录。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316643e0"
+  },
+  {
+    "id": 531316644,
+    "group": "球局",
+    "name": "根据服务器序列号查询球局",
+    "method": "GET",
+    "path": "/api/v1/matches-by-server",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "server_sn",
+        "type": "string",
+        "required": true,
+        "hint": "服务器序列号或服务器别名",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页数量，最大 100",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "message",
+      "data",
+      "time"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。server_sn 可填写服务器名称、真实序列号或可解析的预约授权码；接口解析服务器及授权时间范围后，只查询当前绑定账号创建人或其创建场地下的可见球局，返回服务器、球馆、场地、球局列表和分页信息。server.ip_address、server.port 返回服务器记录中的实际值，未配置时为 null。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316644e0"
+  },
+  {
+    "id": 531316645,
+    "group": "球局",
+    "name": "获取小程序球局列表",
+    "method": "GET",
+    "path": "/api/v1/mini/matches",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "当前页，默认1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页条数，1至100，默认15",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "matches_name",
+        "type": "string",
+        "required": false,
+        "hint": "内容名称模糊过滤，去首尾空白后与store_name等条件取交集",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "matches_type",
+        "type": "integer",
+        "required": false,
+        "hint": "沿用现有运动类型数字值；前端显示优先使用返回的matches_type_label",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "matches_status",
+        "type": "string",
+        "required": false,
+        "hint": "球局状态",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "stores_id",
+        "type": "integer",
+        "required": false,
+        "hint": "场地 ID",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "shop_id",
+        "type": "integer",
+        "required": false,
+        "hint": "球馆 ID",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "start_time",
+        "type": "string",
+        "required": false,
+        "hint": "完整时间范围开始；须与end_time同时填写，匹配记录开始不早于本值",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "end_time",
+        "type": "string",
+        "required": false,
+        "hint": "完整时间范围结束；须晚于start_time，匹配记录结束不晚于本值",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "scope",
+        "type": "string",
+        "required": false,
+        "hint": "查看范围；all原权限与公开并集、mine原权限、public仅公开",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "store_name",
+        "type": "string",
+        "required": false,
+        "hint": "场地名称模糊匹配，与直播/录像名称及原有筛选取交集",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "task_status_name",
+        "type": "string",
+        "required": false,
+        "hint": "任务状态英文原值，与其它筛选取交集",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "stream_type",
+        "type": "string",
+        "required": false,
+        "hint": "原直播推流类型英文值",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "date_time[]",
+        "type": "array",
+        "required": false,
+        "hint": "按记录开始时间过滤的两项范围；重复date_time[]或使用date_time[0]、date_time[1]传递，结束晚于开始，与其它条件取交集",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": false,
+        "hint": "可选小程序token原值；不传或失效仅按游客公开范围读取",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "本入口已统一响应：msg/code/data/time，成功code=200；失败读取msg，校验明细读取data.errors，并同时检查HTTP状态和业务code。同一资源的同等授权使用相同业务数据，不因是否绑定切换完整或精简响应。实际授权范围和业务模式的差异通过值及可见内容表达，字段集合一致。无权或无值的标量/对象为null，列表为空数组。分页固定为data.current_page/result/total/per_page/last_page；直播固定附带recording_voucher_usage_summary。录像sport_type固定英文值，显示使用sport_type_label；service_state取video_status。scope=public仅公开、mine原权限须登录、all两者并集；默认登录all、游客public。名称与场地模糊筛选取交集。原账号授权与本人有效购买授权均复用完整业务数据，同等授权下绑定前后字段值一致，不以绑定状态切换精简版本；",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316645e0"
+  },
+  {
+    "id": 531316646,
+    "group": "球局",
+    "name": "创建扫码直播订单或专业球局",
+    "method": "POST",
+    "path": "/api/v1/mini/matches",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "scan_token",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "扫码消费者分支必传；传入后不要求绑定后台账号",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "request_key",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "扫码消费者分支必传的16至64位幂等键",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "auto_server_config",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "根层开关；扫码时显式值覆盖场地默认值，未传或 null 沿用默认值，写入预约及订单并参与计费；非扫码沿用原始请求保存",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "auto_device_config",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "根层开关；扫码时显式值覆盖场地默认值，未传或 null 沿用默认值，写入预约及订单并参与计费；非扫码沿用原始请求保存",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "store_id",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "扫码消费者选择的场地 ID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "payment_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "扫码消费者固定微信支付",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "trade_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "微信支付交易类型，小程序使用 jsapi",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "options",
+        "type": [
+          "object",
+          "null"
+        ],
+        "required": false,
+        "hint": "扫码直播收费选项，字段沿用原直播表单",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "matches_name",
+        "type": "string",
+        "required": false,
+        "hint": "球局名称，专业分支必填；扫码传入时保留，未传则生成默认名称",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "matches_type",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "球局类型/运动类型：1=篮球，2=足球，3=其他，4=排球",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "shop_id",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "球馆 ID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "stores_id",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "后台场地 ID；扫码可用 stores_id 代替 store_id",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "stream_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "推流类型",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "other_server_id",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "其他服务器 ID，后台会转换为 golv_server_id",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "streaming_protocol",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "推流协议",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "start_time",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "开始时间；扫码分支允许早于当前时间",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "end_time",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "结束时间；扫码分支必须晚于开始时间和当前时间",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "al_delay_time",
+        "type": "null",
+        "required": false,
+        "hint": "AI 延迟时间，原样转发后台",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "stream_tem",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "推流模板",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "device_id",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "设备 ID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "src1",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "主路输入源/地址",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "src2",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "副路输入源/地址",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "order_id",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "订单 ID，小程序下单创建球局时使用",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "order_number",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "订单号，小程序下单创建球局时使用",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "source_from",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "来源标识",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "server_sn",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "服务器序列号、服务器别名或授权码",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "push_url",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "推流地址",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "osd_enable",
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "required": false,
+        "hint": "OSD 开关",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "osd_timer_enable",
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "required": false,
+        "hint": "OSD 计时开关",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "osd_template_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "OSD 模板类型",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "osd_content",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "OSD 显示内容",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "osd_timer_reverse",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "倒计时模式",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "osd_time",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "OSD 初始时间，格式 分:秒",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "jitter_buffer_sec",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "抖动缓冲秒数",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "stream_config",
+        "type": "null",
+        "required": false,
+        "hint": "推流配置，结构原样转发后台",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "user_openid",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "原始用户标识；扫码实际身份以 token 为准",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_resolution",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "4K 开关；扫码根层值参与订单计费",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_multiple",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "多路推流开关；扫码根层值参与订单计费",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_director",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "直播运镜开关；扫码根层值参与订单计费",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_data_analysis",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "数据分析开关；扫码根层值参与订单计费",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "obs_record_enable",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "OBS 直播录制开关；扫码根层值参与订单计费",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_overseas",
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "required": false,
+        "hint": "海外球局开关，扫码写入订单及预约",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "record_start_time",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "OBS 录制开始时间，启用录制时必须与结束时间成对且在直播时段内",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "record_end_time",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "OBS 录制结束时间，启用录制时必须晚于开始时间且在直播时段内",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "本入口已统一响应：msg/code/data/time，成功code=200；失败读取msg，校验明细读取data.errors，并同时检查HTTP状态和业务code。同一资源的同等授权使用相同业务数据，不因是否绑定切换完整或精简响应。实际授权范围和业务模式的差异通过值及可见内容表达，字段集合一致。无权或无值的标量/对象为null，列表为空数组。带scan_token走扫码消费者流程；不带时保留原后台绑定及创建规则。金额为number；payment_params为JSAPI参数对象或null。创建响应成功不代表支付或履约成功，必须读取payment_state/payment_status及fulfillment_state，继续原查单流程。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316646e0"
+  },
+  {
+    "id": 531316647,
+    "group": "球局",
+    "name": "删除小程序球局",
+    "method": "DELETE",
+    "path": "/api/v1/mini/matches",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "ids",
+        "type": "array",
+        "required": true,
+        "hint": "要删除的球局 ID 数组",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "msg",
+      "data",
+      "time"
+    ],
+    "description": "需要有效小程序 token。普通微信用户无需绑定后台账号，但每次只能传一个本人已付款、已扣商户额度且未退款的扫码直播 ID；接口复用原后台结束删除流程，取消待执行设备任务、停止相机推流、向服务器发送 destroy_live（离线时记录待重试）并软删除球局。此操作不会自动退款或返还商户额度，如需退款仍须线下联系商户。已绑定用户继续按原后台账号数据范围支持批量删除。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316647e0"
+  },
+  {
+    "id": 531316648,
+    "group": "球局",
+    "name": "取消本人集锦待支付订单：单条或多条整单关闭",
+    "method": "POST",
+    "path": "/api/v1/mini/auto-clip-orders/{orderNo}/cancel",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderNo",
+        "type": "string",
+        "required": true,
+        "hint": "batch响应data.order.order_no；一笔主单可含1至500条集锦",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "下单微信用户的登录token原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "time",
+      "data"
+    ],
+    "description": "需要微信登录，仅下单openid本人可操作，无需绑定后台账号；后台账号或超管身份不能代取消。按ACO主单订单号一次取消本单全部集锦，不接受部分video_file_ids/items、买家、金额或支付结果，不提供退款。球局删除、访问权变化或集锦元数据缺失不影响本人取消。请求体无需传参。\n与统一下单/查单共用同买家同球局锁，微信请求在数据库事务外。已closed幂等返回200，不重复请求微信；本地已paid返回409。pending主动查微信：SUCCESS验证身份、买家、币种和原整数分金额后确认paid并返回409；CLOSED同步为closed；NOTPAY无须等待到期即可向微信关单，只有确认关单成功才更新主单为closed，整单明细同时解除待支付占用，不删除历史主单/明细。USERPAYING返回409并保留pending；网络错误、未知状态或关单失败返回503，保留原占用。关单遇ORDERPAID再次查单，确认成功后保留paid并返回409，结果不明返回503。若预支付从未发起且",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316648e0"
+  },
+  {
+    "id": 531316649,
+    "group": "命令发送",
+    "name": "发送设备命令",
+    "method": "POST",
+    "path": "/api/v1/device/send-command",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "device_sn",
+        "type": "string",
+        "required": true,
+        "hint": "设备序列号/MAC 地址",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。先按 device_sn 查找未删除设备并校验其属于绑定账号的数据权限范围，再确认最近 2 分钟存在心跳；随后自动分配可用 FRP/SSH 端口，向设备发送固定 opendebug 调试命令并最多等待 30 秒。请求方不能自定义该接口的命令内容。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316649e0"
+  },
+  {
+    "id": 531316650,
+    "group": "命令发送",
+    "name": "发送自定义设备命令",
+    "method": "POST",
+    "path": "/api/v1/device/send-custom-command",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "device_sn",
+        "type": "string",
+        "required": true,
+        "hint": "设备序列号/MAC 地址",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "command_type",
+        "type": "string",
+        "required": true,
+        "hint": "命令类型。常用值：opendebug=开启调试；recordtask=录像任务；reboot=重启设备；get_status=查询设备状态。也可传设备端支持的自定义类型。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "command_data",
+        "type": "object",
+        "required": true,
+        "hint": "命令数据。后端不改写该对象，会作为 WebSocket 消息 data 下发给设备。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "向指定设备发送自定义命令内容。后端会把 command_type 作为下发消息 type，command_data 作为 data 原样下发给设备。需要小程序 token，且账号已绑定后台用户。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316650e0"
+  },
+  {
+    "id": 531316651,
+    "group": "命令发送",
+    "name": "获取设备状态",
+    "method": "GET",
+    "path": "/api/v1/device/status/{deviceSn}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "deviceSn",
+        "type": "string",
+        "required": true,
+        "hint": "设备序列号/MAC 地址",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。按 deviceSn 查询未删除设备并应用绑定后台账号的数据权限；响应中的 is_online 由 last_heartbeat 距当前时间是否小于 2 分钟实时计算，status 为设备表保存状态。frp_port、ssh_port 返回设备记录中的实际端口，未配置时为 null。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316651e0"
+  },
+  {
+    "id": 531316652,
+    "group": "命令发送",
+    "name": "发送服务器命令",
+    "method": "POST",
+    "path": "/api/v1/server/send-command",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "server_sn",
+        "type": "string",
+        "required": true,
+        "hint": "服务器序列号。后端按 servers.server_sn 精确查询。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "向指定服务器发送固定的 opendebug 命令并等待服务器响应，用于开启远程调试通道。当前接口只读取 server_sn，不接收自定义 command 或 params。服务器必须存在、未删除、在 2 分钟内有心跳，并且属于当前小程序绑定后台账号的数据权限范围。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316652e0"
+  },
+  {
+    "id": 531316653,
+    "group": "命令发送",
+    "name": "发送比赛控制指令",
+    "method": "POST",
+    "path": "/api/v1/matches/send-match-command",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "match_id",
+        "type": "integer",
+        "required": true,
+        "hint": "球局/比赛 ID。后台会校验比赛是否存在。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "server_sn",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "已绑定用户必填，可传服务器序列号或别名；普通扫码买家可不传，服务端固定使用本人已购球局的服务器并忽略请求中的其它值。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "command_type",
+        "type": "string",
+        "required": true,
+        "hint": "控制指令类型。add_score=加分；deduct_score=扣分；set_team_name=设置队名；set_score=设置比分；start_match=开始比赛；pause_match=暂停；resume_match=恢复；end_match=结束；get_match_info=查询比赛信息；move_strategy_switch=切换镜头/媒体策略；set_time=设置时间。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "team",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "队伍标识。add_score、deduct_score、set_team_name 必填。A=A队，B=B队。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "points",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "分值。add_score、deduct_score 必填，必须大于等于 0。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "name",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "队伍名称。set_team_name 必填。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "time",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "比赛时间。start_match 可选，set_time 常用；格式由终端约定，通常为 分:秒，如 12:00。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "timer_reverse",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "倒计时模式。start_match 可选，具体值由终端约定；常见 0=正计时，1=倒计时。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "live_status",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "直播状态扩展字段。开始/暂停/恢复/结束时可传，当前后端原样透传到终端。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "move_strategy",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "镜头/媒体策略。move_strategy_switch 必填，具体枚举由终端配置约定。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "score_a",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "A 队比分。set_score 必填。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "score_b",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "B 队比分。set_score 必填。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "osd_time_show",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否显示 OSD 时间。set_time 可选，具体值由终端约定；常见 0=不显示，1=显示。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "message",
+      "data",
+      "time"
+    ],
+    "description": "向后台转发比赛控制指令，后台再下发 WebSocket 命令到服务器。不同 command_type 需要不同附加字段：\nadd_score=加分，必填 team、points；\ndeduct_score=扣分，必填 team、points；\nset_team_name=设置队名，必填 team、name；\nset_score=设置比分，必填 score_a、score_b；\nstart_match=开始比赛，可选 time、timer_reverse、live_status；\npause_match=暂停比赛，可选 live_status；\nresume_match=恢复比赛，可选 live_status；\nend_match=结束比赛，只需要基础三字段；\nget_match_info=查询比赛信息，成功响应会额外返回 match_info；\nmove_strategy_switch=切换镜头/媒体策略，必填 move_strategy；\nset_time=设置时间，可选 time、o",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316653e0"
+  },
+  {
+    "id": 531316654,
+    "group": "公开展示",
+    "name": "获取文本",
+    "method": "GET",
+    "path": "/api/heart-power",
+    "safe": true,
+    "fields": [],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "公开接口，无需 token，也没有请求参数。成功时使用项目统一 JSON 响应结构返回系统配置的文本。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316654e0"
+  },
+  {
+    "id": 531316655,
+    "group": "公开展示",
+    "name": "获取球局详情",
+    "method": "GET",
+    "path": "/api/v1/matches/{id}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "球局ID",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "旧热门直播详情保留独立is_hot=yes观看资格，或直播满足新公开规则时可匿名访问；其它ID返回403，不存在或已删除返回404。保留match/highlights/live/live_info外层结构，直播对象仅返回观看白名单，不再返回推流、授权码或设备配置。原首页精彩视频业务仍独立保留。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316655e0"
+  },
+  {
+    "id": 531316656,
+    "group": "公开展示",
+    "name": "获取首页数据",
+    "method": "GET",
+    "path": "/api/v1/home",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "matches_type",
+        "type": "string",
+        "required": false,
+        "hint": "球局类型筛选：1=篮球，2=足球，3=其他，4=排球；只影响 hot_matches，不影响 hot_recordings",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "返回首页广告位、热门精彩集锦、热门球局和热门录像。公开展示接口，不按小程序绑定后台用户做数据权限过滤。hot_recordings 只返回 recordings.is_hot=yes 且未删除的数据。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316656e0"
+  },
+  {
+    "id": 531316657,
+    "group": "公开展示",
+    "name": "获取可用地区树",
+    "method": "GET",
+    "path": "/api/v1/regions",
+    "safe": true,
+    "fields": [],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口。仅统计 status=1、is_del=0 的球馆所关联地区，将区县归并到所属城市后返回两级树，供首页或球馆列表地区筛选；没有可用球馆时 data 返回空数组。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316657e0"
+  },
+  {
+    "id": 531316658,
+    "group": "公开展示",
+    "name": "获取球馆列表",
+    "method": "GET",
+    "path": "/api/v1/venues",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页数量，默认 10",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "hint": "球馆名称模糊搜索",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "shop_type",
+        "type": "string",
+        "required": false,
+        "hint": "球馆类型/分类，按 stadiums.shop_type 精确筛选。当前支持：basketball=篮球，football=足球，tennis=网球，badminton=羽毛球，volleyball=排球，table_tennis=乒乓球。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "city_id",
+        "type": "other",
+        "required": false,
+        "hint": "地区筛选。可传单个 ID，也可传省/市/区数组（如 city_id[]=440000&city_id[]=440300）；按最细一级匹配 stadiums.city_id",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "stores_type",
+        "type": "string",
+        "required": false,
+        "hint": "场地类型，多个类型用英文逗号分隔",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "facility",
+        "type": "string",
+        "required": false,
+        "hint": "设施筛选，多个设施用英文逗号分隔，需同时满足",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "latitude",
+        "type": "number",
+        "required": false,
+        "hint": "用户GCJ-02纬度，与longitude成对传；省略或双空值使用默认排序",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "longitude",
+        "type": "number",
+        "required": false,
+        "hint": "用户GCJ-02经度，与latitude成对传；缺少一项、非数值或越界返回HTTP422",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data",
+      "pagination"
+    ],
+    "description": "公开接口，不要求 token。只查询 status=1、is_del=0 且至少包含一个 mini_scan_visible=yes、stores_status=1、is_del=0 场地的球馆；stores_type 也只匹配这些公开可用场地。支持分页、名称模糊搜索、球馆类型、地区链路和多个设施同时满足筛选；传入成对GCJ-02经纬度时，先按直线距离升序排序再分页，缺少有效球馆坐标的记录排最后；同距离按created_at及id倒序。不传或双空坐标时按created_at及id倒序，距离为null。非法坐标返回HTTP422。补充创建人名称。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316658e0"
+  },
+  {
+    "id": 531316659,
+    "group": "公开展示",
+    "name": "获取球馆详情",
+    "method": "GET",
+    "path": "/api/v1/venues/{stadiumId}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "stadiumId",
+        "type": "integer",
+        "required": true,
+        "hint": "球馆 ID，对应 stadiums.id",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "latitude",
+        "type": "number",
+        "required": false,
+        "hint": "用户GCJ-02纬度，须与longitude成对；无定位可双空或省略",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "longitude",
+        "type": "number",
+        "required": false,
+        "hint": "用户GCJ-02经度；非法或不成对返回HTTP422",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口。只查询 status=1、is_del=0 的球馆，并加载该球馆下 stores_status=1、is_del=0 的场地；同时返回去重后的 stores_type、创建人名称和按可选用户经纬度计算的直线距离，无定位或无球馆位置时返回null，不再返回固定距离。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316659e0"
+  },
+  {
+    "id": 531316660,
+    "group": "公开展示",
+    "name": "获取球馆场地列表",
+    "method": "GET",
+    "path": "/api/v1/venues/{stadiumId}/courts",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "stadiumId",
+        "type": "integer",
+        "required": true,
+        "hint": "球馆 ID",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "per_page",
+        "type": "integer",
+        "required": false,
+        "hint": "每页数量，默认 10",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "stores_type",
+        "type": "string",
+        "required": false,
+        "hint": "场地类型",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "stores_status",
+        "type": "integer",
+        "required": false,
+        "hint": "场地状态：1=启用，2=停用；不传时默认只返回启用场地",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口，不要求 token。先校验路径中的球馆启用且未删除，再分页查询该球馆下 is_del=0 的场地；未传 stores_status 时默认只返回启用场地，可按 stores_type 和 stores_status 精确筛选，并补充创建人名称。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316660e0"
+  },
+  {
+    "id": 531316661,
+    "group": "公开展示",
+    "name": "获取场地详情",
+    "method": "GET",
+    "path": "/api/v1/venues/{stadiumId}/courts/{fieldId}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "stadiumId",
+        "type": "integer",
+        "required": true,
+        "hint": "球馆 ID，对应 stadiums.id",
+        "default": null
+      },
+      {
+        "loc": "path",
+        "name": "fieldId",
+        "type": "integer",
+        "required": true,
+        "hint": "场地 ID，对应 fields.id，且必须属于路径中的球馆",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口。先校验球馆启用且未删除，再查询属于该球馆、stores_status=1、is_del=0 的指定场地；响应保留场地模型中的价格、时段和设备关联等可用字段并补充创建人名称。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316661e0"
+  },
+  {
+    "id": 531316662,
+    "group": "公开展示",
+    "name": "获取精彩集锦列表",
+    "method": "GET",
+    "path": "/api/v1/highlights",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "当前页，默认1；合集详情用于片段分页",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "公开集锦每页1至100条，默认15",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "hint": "公开集锦名称模糊查询，与source_type、store_name取交集",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "sport_type",
+        "type": "string",
+        "required": false,
+        "hint": "运动类型：basketball 篮球，football 足球，tennis 网球，badminton 羽毛球，volleyball 排球，table_tennis 乒乓球",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "stores_id",
+        "type": "integer",
+        "required": false,
+        "hint": "场地 ID",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "sort_by",
+        "type": "string",
+        "required": false,
+        "hint": "排序字段：created_at=创建时间，views=浏览量，sort=展示顺序，updated_at=更新时间",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "sort_order",
+        "type": "string",
+        "required": false,
+        "hint": "排序方向：asc 升序，desc 降序",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "source_type",
+        "type": "string",
+        "required": false,
+        "hint": "不传保留原首页业务；传入则查询用户公开集锦",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "store_name",
+        "type": "string",
+        "required": false,
+        "hint": "公开集锦场地名称模糊查询；综合合集没有场地名称，因此填写后不会命中合集条目",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [],
+    "description": "原首页精彩视频与用户公开集锦分别查询：省略source_type保留原业务；显式传source_type时使用本次用户公开规则，游客可观看。auto为算法自动短视频，collection为综合合集，clip为综合片段，all仅用于列表。两类集锦不继承场地、直播或原录像公开设置；合集公开授权内部短文件，单条公开不开放未公开合集及原片。购买下载沿用原规则。统一分页使用data.result；title模糊查询，类型与ID共同标识资源。公开集锦分支固定按创建时间、类型、ID稳定分页；sort_by、sort_order、sport_type、stores_id仅用于省略source_type的原业务。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316662e0"
+  },
+  {
+    "id": 531316663,
+    "group": "公开展示",
+    "name": "获取精彩集锦详情",
+    "method": "GET",
+    "path": "/api/v1/highlights/{id}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "精彩集锦 ID",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "source_type",
+        "type": "string",
+        "required": false,
+        "hint": "不传保留原首页业务；传入则查询用户公开集锦",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "当前页，默认1；合集详情用于片段分页",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [],
+    "description": "原首页精彩视频与用户公开集锦分别查询：省略source_type保留原业务；显式传source_type时使用本次用户公开规则，游客可观看。auto为算法自动短视频，collection为综合合集，clip为综合片段，all仅用于列表。两类集锦不继承场地、直播或原录像公开设置；合集公开授权内部短文件，单条公开不开放未公开合集及原片。购买下载沿用原规则。资源ID必须与source_type共同传递；合集视频每页最多100条，page_num翻页；取消公开后重新请求返回403。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316663e0"
+  },
+  {
+    "id": 531316664,
+    "group": "公开展示",
+    "name": "获取热门精彩集锦",
+    "method": "GET",
+    "path": "/api/v1/highlights-popular",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "limit",
+        "type": "integer",
+        "required": false,
+        "hint": "返回数量，默认 10；当前控制器未设置上限，调用方应传合理正整数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "sport_type",
+        "type": "string",
+        "required": false,
+        "hint": "运动类型：basketball 篮球，football 足球，tennis 网球，badminton 羽毛球，volleyball 排球，table_tennis 乒乓球",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口。只返回 status=1 且未软删除的精彩集锦，可按运动类型精确筛选；结果先按 views 倒序、再按 sort 升序排列，并按 limit 截取，不应用绑定后台账号的数据权限。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316664e0"
+  },
+  {
+    "id": 531316665,
+    "group": "公开展示",
+    "name": "获取精彩集锦下拉列表",
+    "method": "GET",
+    "path": "/api/v1/highlights-options",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "sport_type",
+        "type": "string",
+        "required": false,
+        "hint": "运动类型：basketball 篮球，football 足球，tennis 网球，badminton 羽毛球，volleyball 排球，table_tennis 乒乓球",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口。只返回 status=1 且未软删除的精彩集锦简化选项，可按 sport_type 精确筛选；每项仅包含 id、name（由 title 别名生成）和 sport_type，按 sort 升序、created_at 倒序排列。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316665e0"
+  },
+  {
+    "id": 531316666,
+    "group": "公开展示",
+    "name": "获取公开热门球局列表",
+    "method": "GET",
+    "path": "/api/v1/matches",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页数量，默认 10",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "hint": "球局名称/标题模糊搜索",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "court_id",
+        "type": "integer",
+        "required": false,
+        "hint": "场地 ID",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "hint": "球局状态，按 matches_status 文案精确筛选，例如 进行中、未开始、已结束",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "matches_type",
+        "type": "string",
+        "required": false,
+        "hint": "球局类型/运动类型：1=篮球，2=足球，3=其他，4=排球",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "sort_by",
+        "type": "string",
+        "required": false,
+        "hint": "排序字段：created_at 创建时间，start_time 开始时间，end_time 结束时间，updated_at 更新时间",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "sort_order",
+        "type": "string",
+        "required": false,
+        "hint": "排序方向：asc 升序，desc 降序",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口，不要求 token，也不应用绑定后台账号的数据权限。固定查询 is_del=0、is_hot=yes 的热门球局，支持标题、场地、状态、球局类型、分页和允许字段排序；响应补充场地名称和创建人名称，供首页或公开球局页展示。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316666e0"
+  },
+  {
+    "id": 531316667,
+    "group": "公开展示",
+    "name": "获取最新球局",
+    "method": "GET",
+    "path": "/api/v1/matches-latest",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "limit",
+        "type": "integer",
+        "required": false,
+        "hint": "返回数量，默认 10；当前控制器未设置上限，调用方应传合理正整数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "hint": "球局状态，按 matches_status 文案精确筛选，例如 进行中、未开始、已结束",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口。查询 is_del=0 的球局，可按 matches_status 文案精确筛选；结果按 start_time 倒序并按 limit 截取，同时补充场地名称和创建人名称，不应用绑定后台账号的数据权限。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316667e0"
+  },
+  {
+    "id": 531316668,
+    "group": "公开展示",
+    "name": "获取球局下拉列表",
+    "method": "GET",
+    "path": "/api/v1/matches-options",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "hint": "球局状态，按 matches_status 文案精确筛选，例如 进行中、未开始、已结束",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口。查询 is_del=0 的球局简化选项，可按 matches_status 文案精确筛选；每项仅返回 id、name（由 matches_name 别名生成）和 stores_id，并按 created_at 倒序排列。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316668e0"
+  },
+  {
+    "id": 531316669,
+    "group": "公开展示",
+    "name": "获取公开热门录像列表",
+    "method": "GET",
+    "path": "/api/v1/recordings-hot",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页数量，默认 10，最大 100",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "hint": "录像名称模糊搜索，recording_name 的别名",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "recording_name",
+        "type": "string",
+        "required": false,
+        "hint": "录像名称模糊搜索",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "court_id",
+        "type": "integer",
+        "required": false,
+        "hint": "场地 ID，store_id 的别名",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "store_id",
+        "type": "integer",
+        "required": false,
+        "hint": "场地 ID",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "sport_type",
+        "type": "string",
+        "required": false,
+        "hint": "运动类型：basketball 篮球，football 足球，tennis 网球，badminton 羽毛球，volleyball 排球，table_tennis 乒乓球",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "hint": "录像视频状态，video_status 的别名",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "video_status",
+        "type": "string",
+        "required": false,
+        "hint": "录像视频业务状态，按 recordings.video_status 精确匹配",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "recording_status",
+        "type": "string",
+        "required": false,
+        "hint": "录像任务状态：pending=待处理，scheduled=已调度，recording=录制中，completed=已完成，failed=失败，cancelled=已取消",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "upload_status",
+        "type": "string",
+        "required": false,
+        "hint": "上传状态：not_started=未开始，preparing=准备中，uploading=上传中，completed=已完成，failed=失败，partial=部分成功",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "sort_by",
+        "type": "string",
+        "required": false,
+        "hint": "排序字段：created_at 创建时间，start_time 开始时间，end_time 结束时间，updated_at 更新时间",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "sort_order",
+        "type": "string",
+        "required": false,
+        "hint": "排序方向：asc 升序，desc 降序",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开热门录像列表，主要用于前台展示。公开展示接口，不需要 token，不按小程序绑定后台用户做数据权限过滤。固定只查询 recordings.is_hot=yes 且未删除的数据。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316669e0"
+  },
+  {
+    "id": 531316670,
+    "group": "公开展示",
+    "name": "检查比赛时间冲突",
+    "method": "POST",
+    "path": "/api/v1/check-match",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "body",
+        "name": "shop_id",
+        "type": "integer",
+        "required": true,
+        "hint": "球馆 ID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "store_id",
+        "type": "integer",
+        "required": true,
+        "hint": "场地 ID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "start_time",
+        "type": "string",
+        "required": true,
+        "hint": "开始时间",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "end_time",
+        "type": "string",
+        "required": true,
+        "hint": "结束时间",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开辅助接口，不要求 token。校验 store_id 对应场地属于 shop_id 且未删除，再检查 is_del=0 的球局是否与给定闭区间发生重叠；无论是否冲突 HTTP 均返回 200，通过 data.available 和 data.conflict 判断，end_time 必须晚于 start_time。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316670e0"
+  },
+  {
+    "id": 531316671,
+    "group": "公开展示",
+    "name": "获取公开录像详情",
+    "method": "GET",
+    "path": "/api/v1/recordings/public-detail/{id}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "录像 ID，对应 recordings.id",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "本入口已统一响应：msg/code/data/time，成功code=200；失败读取msg，校验明细读取data.errors，并同时检查HTTP状态和业务code。同一资源的同等授权使用相同业务数据，不因是否绑定切换完整或精简响应。实际授权范围和业务模式的差异通过值及可见内容表达，字段集合一致。无权或无值的标量/对象为null，列表为空数组。公开观看不授予编辑、删除、设备控制或下载权益。can_manage按本资源原管理权限返回；录像播放结合service_state、content_available及cameras[].orig_play_url判断。不存在404，无观看权限403。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316671e0"
+  },
+  {
+    "id": 531316672,
+    "group": "扫码下单",
+    "name": "兑换场馆扫码上下文",
+    "method": "POST",
+    "path": "/api/v1/scan/contexts",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "微信登录token原值",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "scene",
+        "type": "string",
+        "required": true,
+        "hint": "普通二维码原文：球馆正整数ID字符串，示例7；仅定位球馆；旧随机标识已停用",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [],
+    "description": "扫码录像先创建待支付任务及机位再返回微信支付参数，准备失败不收款；支付后激活，确认关单后释放。权限：mini.auth，仅当前微信用户，无后台RBAC或绑定要求。正式普通二维码内容为球馆正整数ID，仅定位球馆，不证明实际扫码；签发的scan_token绑定当前买家，后续逐次核对球馆有效性及场地归属。只有fields.mini_scan_visible=yes的场地可以扫码查看和下单，历史场地默认no。fields.time_slots中直播使用start_time/end_time和price，录像使用record_start_time/record_end_time和record_price；历史录像时段缺少专属时间时沿用直播时间。不足unit分钟按一个unit计费。商户成本按已安装收费规则的生效账户价格或系统默认价计算，按真实来源链扣券；未安装收费表时兼容旧折扣。消费者场地售价独立。公开收费项由原表单选择，内部配置和金额不能由消费者覆盖。不会返回商户凭证或成本。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316672e0"
+  },
+  {
+    "id": 531316673,
+    "group": "扫码下单",
+    "name": "读取扫码球馆场地与可选服务",
+    "method": "POST",
+    "path": "/api/v1/scan/fields",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "微信登录token原值",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "scan_token",
+        "type": "string",
+        "required": true,
+        "hint": "由场馆扫码兑换且绑定当前买家的上下文",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "business_type",
+        "type": "string",
+        "required": false,
+        "hint": "可选；只返回当前订单类型的状态",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "start_time",
+        "type": "string",
+        "required": false,
+        "hint": "旧单时段调用：配置原始开始时间，可早于当前时间，不能与time_ranges同时传",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "end_time",
+        "type": "string",
+        "required": false,
+        "hint": "旧单时段调用：配置原始结束时间，必须晚于开始时间；已经结束时通过services返回不可选，不能与time_ranges同时传",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "time_ranges",
+        "type": "array",
+        "required": false,
+        "hint": "批量完整配置时段；只校验时间格式及结束晚于开始，已结束时段在对应结果中标记不可选",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [],
+    "description": "权限：mini.auth，仅当前微信用户，无后台RBAC或绑定要求。只返回当前扫码球馆内mini_scan_visible=yes且未删除的场地；no或空值场地不会出现在列表。返回场地现有time_slots；直播使用start_time/end_time和price，录像使用record_start_time/record_end_time和record_price，历史录像配置缺少专属时间时沿用直播时间。可传单组start_time/end_time兼容旧调用，也可传最多48组time_ranges一次取得全部按钮状态；批量结果位于每个场地的time_range_availability，range_index对应请求下标。批量请求允许同时包含已结束和未结束时段：已结束时段返回available=no及原因，不导致整批422；已经开始但尚未结束的时段仍可选择。后续价格预览和正式创建使用原始完整时段，并要求end_time仍在未来。business_type可省略，传入后只计算该业务。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316673e0"
+  },
+  {
+    "id": 531316674,
+    "group": "扫码下单",
+    "name": "读取安全场地配置",
+    "method": "POST",
+    "path": "/api/v1/scan/configuration",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "微信登录token原值",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "scan_token",
+        "type": "string",
+        "required": true,
+        "hint": "由场馆扫码兑换且绑定当前买家的上下文",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "store_id",
+        "type": "integer",
+        "required": true,
+        "hint": "扫码球馆内场地ID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "business_type",
+        "type": "string",
+        "required": true,
+        "hint": "录像或直播预约；创建时由原路由强制决定",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [],
+    "description": "权限：mini.auth，仅当前微信用户，无后台RBAC或绑定要求。只允许读取mini_scan_visible=yes的场地；即使前端直接传未公开store_id也返回403。按business_type返回场地配置；直播展示start_time/end_time和price，录像展示record_start_time/record_end_time和record_price，历史录像配置缺少专属时间时沿用直播时间。对应时间或价格缺失、格式错误或价格小于等于0时视为配置不完整并禁止预览/下单。最终金额由原创建订单接口重新读取场地公开状态和配置计算，前端不得提交金额。商户成本按已安装收费规则的生效账户价格或系统默认价计算；未安装收费表时兼容旧折扣。消费者场地售价独立。 球馆商户人工冻结时返回HTTP403及凭证所属账户冻结提示；扫码下单预占、返回支付参数前也重读状态。普通消费者自身绑定账户被冻结不等于球馆商户被冻结；只判断实际券主。已收款遇冻结沿用原退款账务，不启动服务。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316674e0"
+  },
+  {
+    "id": 531316675,
+    "group": "扫码下单",
+    "name": "微信扫码退款结果回调",
+    "method": "POST",
+    "path": "/api/v1/payment/refund-callback",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "Wechatpay-Timestamp",
+        "type": "string",
+        "required": true,
+        "hint": "微信签名时间戳",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "Wechatpay-Nonce",
+        "type": "string",
+        "required": true,
+        "hint": "微信签名随机串",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "Wechatpay-Signature",
+        "type": "string",
+        "required": true,
+        "hint": "微信RSA签名",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "Wechatpay-Serial",
+        "type": "string",
+        "required": true,
+        "hint": "微信平台证书序列号",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "event_type",
+        "type": "string",
+        "required": true,
+        "hint": "微信事件",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "resource",
+        "type": "object",
+        "required": true,
+        "hint": "微信加密资源",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": "SUCCESS",
+    "keys": [
+      "code",
+      "message"
+    ],
+    "description": "仅微信服务器调用，无用户token。必须验证Wechatpay签名、时间戳（300秒窗口）、AEAD_AES_256_GCM解密及商户号。主动查单核验原支付流水、退款流水、订单号、CNY和整数分全額退款；成功才原子返额。未安装配套SQL或查询异常返回500让微信重试，定时任务兜底。退款申请根据 APP_URL 自动生成本接口的公网 HTTPS 地址。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316675e0"
+  },
+  {
+    "id": 531316676,
+    "group": "支付与订单",
+    "name": "获取旧订单列表",
+    "method": "GET",
+    "path": "/api/v1/orders",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "per_page",
+        "type": "integer",
+        "required": false,
+        "hint": "每页数量，默认 10，最大 100",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "hint": "订单状态：1 待处理，2 已完成",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "payment_status",
+        "type": "integer",
+        "required": false,
+        "hint": "支付状态：0 未支付，1 已支付，2 退款中，3 已退款",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data",
+      "pagination"
+    ],
+    "description": "从旧小程序迁移的订单列表接口。该接口继续查询 orders 表，不查询 reservation_orders；reservation_orders 数据源只属于 /api/v1/reservation-orders 路由组。响应保持旧版 code/message/data/pagination 结构，并补充 match_name=matches.matches_name。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316676e0"
+  },
+  {
+    "id": 531316677,
+    "group": "支付与订单",
+    "name": "获取旧订单详情",
+    "method": "GET",
+    "path": "/api/v1/orders/{orderId}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderId",
+        "type": "integer",
+        "required": true,
+        "hint": "orders.id",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "从旧小程序迁移的订单详情接口。orderId 为 orders.id，数据源为 orders 表；返回旧版 data 对象，并补充 match_name=matches.matches_name。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316677e0"
+  },
+  {
+    "id": 531316678,
+    "group": "支付与订单",
+    "name": "创建预约订单并发起支付",
+    "method": "POST",
+    "path": "/api/v1/payment/create-order",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "store_id",
+        "type": "integer",
+        "required": true,
+        "hint": "场地 ID，必须是当前小程序绑定后台账号有权限使用的场地",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "start_time",
+        "type": "string",
+        "required": true,
+        "hint": "预约开始时间，格式 Y-m-d H:i:s",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "end_time",
+        "type": "string",
+        "required": true,
+        "hint": "预约结束时间，必须晚于 start_time，格式 Y-m-d H:i:s",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "payment_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "支付方式：wechat 微信支付，voucher 公司凭证；不传默认 wechat",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "trade_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "微信交易类型：小程序入口不传时默认 jsapi；native 返回二维码链接",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "voucher_code",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "公司支付凭证码。payment_type=voucher 时必填",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_clound",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否使用云服务器：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "auto_server_config",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否自动配置服务器：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "auto_device_config",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否自动配置设备：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_resolution",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否开启高分辨率：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_multiple",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否开启多路：0 否，1 是",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "创建预约订单并发起支付。该接口当前复用预约订单创建链路，会先预分配服务器并写入 reservations，再写入 reservation_orders；请求字段必须放在根层，不再使用旧版 amount、description、order_data 格式。支持字段只有 store_id、start_time、end_time、payment_type、trade_type、voucher_code、is_clound、auto_server_config、auto_device_config、is_resolution、is_multiple。amount、description、order_data、shop_id、match_name、match_type、team_a_name、team_b_name、osd_* 等旧球局订单字段不会被读取、不会保存，也不会用于支付成功后创建球局。小程序入口会默认补 trade_type=jsapi；payment_type 不传时默认为 wecha",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316678e0"
+  },
+  {
+    "id": 531316679,
+    "group": "支付与订单",
+    "name": "确认预约订单支付",
+    "method": "POST",
+    "path": "/api/v1/payment/confirm-order",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "order_no",
+        "type": "string",
+        "required": true,
+        "hint": "预约订单号，对应 reservation_orders.order_no",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "transaction_id",
+        "type": "string",
+        "required": true,
+        "hint": "支付平台交易号；微信支付会与微信查单结果比对",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "payment_method",
+        "type": "string",
+        "required": true,
+        "hint": "支付方式：wechat 微信，alipay 支付宝；当前创建订单主流程通常使用 wechat",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。该兼容接口复用预约订单手工支付回调逻辑：根据 order_no 查询订单；微信支付会先向微信查单并核验交易状态、交易号和金额，验证成功后幂等更新支付状态并创建预约。前端通常应优先轮询 query-status，只有具备支付结果时才调用本接口。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316679e0"
+  },
+  {
+    "id": 531316680,
+    "group": "支付与订单",
+    "name": "查询订单状态",
+    "method": "GET",
+    "path": "/api/v1/payment/query-status",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "order_no",
+        "type": "string",
+        "required": false,
+        "hint": "原录像或直播预约订单号，优先级最高",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "payment_order_no",
+        "type": "string",
+        "required": false,
+        "hint": "兼容旧前端的原订单号字段",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [],
+    "description": "权限 mini.auth；订单须属于后台账户原数据权限或当前微信购买记录。只接受 order_no 或 payment_order_no 原业务订单号，不使用 order_id。响应 code=0。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316680e0"
+  },
+  {
+    "id": 531316681,
+    "group": "支付与订单",
+    "name": "申请预约订单退款（未开放）",
+    "method": "POST",
+    "path": "/api/v1/payment/refund",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 501,
+    "code": 501,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token，但当前预约订单退款能力未向小程序开放。控制器固定返回 HTTP 501，不读取请求体、不会创建退款记录、不会改变订单或预约状态；前端不得把该接口当作成功流程，应提示用户联系后台管理员处理。录像订单退款请使用 /api/v1/recording-orders/{orderNo}/refund。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316681e0"
+  },
+  {
+    "id": 531316682,
+    "group": "支付与订单",
+    "name": "取消预约订单",
+    "method": "POST",
+    "path": "/api/v1/order-cancel/{orderId}",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderId",
+        "type": "integer",
+        "required": true,
+        "hint": "预约订单数据库 ID，对应 reservation_orders.id",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。orderId 是 reservation_orders.id，不是订单号；接口转换为 order_no 后复用预约订单取消逻辑。仅待支付且未过期订单可取消；微信订单会尝试关单，本地最终状态更新为 cancelled，并释放预分配预约。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316682e0"
+  },
+  {
+    "id": 531316683,
+    "group": "支付与订单",
+    "name": "微信支付异步通知",
+    "method": "POST",
+    "path": "/api/v1/payment/callback",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "Wechatpay-Timestamp",
+        "type": "string",
+        "required": true,
+        "hint": "微信支付回调时间戳",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "Wechatpay-Nonce",
+        "type": "string",
+        "required": true,
+        "hint": "微信支付回调随机串",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "Wechatpay-Signature",
+        "type": "string",
+        "required": true,
+        "hint": "微信支付平台签名",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "Wechatpay-Serial",
+        "type": "string",
+        "required": true,
+        "hint": "微信支付平台证书序列号",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "hint": "通知唯一 ID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "event_type",
+        "type": "string",
+        "required": true,
+        "hint": "支付成功或订单关闭事件",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "resource",
+        "type": "object",
+        "required": true,
+        "hint": "微信支付 AES-GCM 加密资源",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": "SUCCESS",
+    "keys": [
+      "code",
+      "message"
+    ],
+    "description": "微信支付平台服务端回调地址，不是小程序前端业务接口，不需要 token。后端使用 Wechatpay-* 请求头验证签名并解密 resource，处理 TRANSACTION.SUCCESS 和 TRANSACTION.CLOSED；同时兼容预约、录像和ACO前缀自动集锦购买订单。集锦仅test环境0.01元，其余9.90元，校验渠道身份、买家、币种和整数分金额后将原订单置为paid；重复通知幂等，CLOSED仅关闭未付款单，不创建预约或消耗商户额度。验签含正负300秒通知时效校验；验签失败HTTP401、格式失败HTTP400、解密或订单金额处理失败HTTP500，均返回code=FAIL。扫码主动查单与回调统一校验商户、小程序、原订单、付款人、币种及整数分金额；普通用户不直接调用此接口。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316683e0"
+  },
+  {
+    "id": 531316684,
+    "group": "预约",
+    "name": "获取预约列表",
+    "method": "GET",
+    "path": "/api/v1/reservations",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页条数，默认 15",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "store_id",
+        "type": "integer",
+        "required": false,
+        "hint": "按场地 ID 精确筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "server_id",
+        "type": "integer",
+        "required": false,
+        "hint": "按服务器 ID 精确筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "server_sn",
+        "type": "string",
+        "required": false,
+        "hint": "按服务器序列号模糊筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "user_id",
+        "type": "integer",
+        "required": false,
+        "hint": "按预约关联用户 ID 精确筛选，历史预约可能没有 user_id",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "created_by",
+        "type": "integer",
+        "required": false,
+        "hint": "按创建人后台用户 ID 精确筛选，仍会受当前小程序账号绑定后台身份的数据范围限制",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "auth_code",
+        "type": "string",
+        "required": false,
+        "hint": "按授权码模糊筛选",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀；无需绑定后台账号。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "权限 mini.auth，只要求有效微信登录。未绑定用户按当前微信 openid 返回本人预约；已绑定用户返回本人预约与后台账户可见创建人范围的并集，绑定前或跨商户扫码记录不会丢失。普通列表固定过滤 reservations.is_del=0，不支持查询已删除预约。成功响应沿用后台 BaseController 结构：msg、code、data、time。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316684e0"
+  },
+  {
+    "id": 531316685,
+    "group": "预约",
+    "name": "创建预约",
+    "method": "POST",
+    "path": "/api/v1/reservations",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "store_id",
+        "type": "integer",
+        "required": true,
+        "hint": "场地 ID，必须是有效且未删除的场地",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "start_time",
+        "type": "string",
+        "required": true,
+        "hint": "预约开始时间，格式 Y-m-d H:i:s",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "end_time",
+        "type": "string",
+        "required": true,
+        "hint": "预约结束时间，格式 Y-m-d H:i:s，应晚于 start_time",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_clound",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否使用云服务器：0 本地，1 云；不传按 0 处理",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "auto_server_config",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否自动配置服务器：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "auto_device_config",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否自动配置设备：0 否，1 是",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "创建预约记录并预分配可用 H1 服务器。后端会校验场地存在、球局时间冲突、服务器时间冲突和预约时间冲突；成功写入 reservations，并把当前小程序 openid 写入 user_openid。该旧预约接口不创建 reservation_orders，也不发起支付；需要支付链路时优先使用 POST /api/v1/reservation-orders 或 POST /api/v1/payment/create-order。成功响应沿用后台 BaseController 结构：msg、code、data、time。请求示例见 requestBody example。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316685e0"
+  },
+  {
+    "id": 531316686,
+    "group": "预约",
+    "name": "批量删除预约",
+    "method": "DELETE",
+    "path": "/api/v1/reservations",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀；无需绑定后台账号。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "ids",
+        "type": "array",
+        "required": true,
+        "hint": "预约 ID 数组，不能为空",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "权限 mini.auth，只要求有效微信登录。按预约 ID 批量软删除当前微信本人预约；已绑定用户同时保留后台账户原可管理范围。接口只删除 reservations 预约记录，不替代 DELETE /api/v1/mini/matches 对实际直播球局的停止和删除；如果筛选后没有可删除记录，返回未找到要删除的预约。成功响应沿用后台 BaseController 结构：msg、code、data、time，其中 data 为字符串“预约已成功删除”。请求示例见 requestBody example。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316686e0"
+  },
+  {
+    "id": 531316687,
+    "group": "预约",
+    "name": "按授权码查询预约详情",
+    "method": "GET",
+    "path": "/api/v1/reservations/info",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "auth_code",
+        "type": "string",
+        "required": true,
+        "hint": "预约授权码，来自创建预约或预约订单支付成功后的 auth_code",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "按 auth_code 查询当前小程序账号有权访问的未删除预约。非超管只能访问绑定后台账号可见创建人范围内的预约；无权访问返回 403，预约不存在或已删除返回 404。成功响应沿用后台 BaseController 结构：msg、code、data、time。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316687e0"
+  },
+  {
+    "id": 531316688,
+    "group": "预约",
+    "name": "获取预约详情",
+    "method": "GET",
+    "path": "/api/v1/reservations/{id}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "预约 ID，对应 reservations.id",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀；无需绑定后台账号。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "权限 mini.auth，只要求有效微信登录。按预约 ID 查询当前微信本人预约，已绑定用户同时保留后台账户原可见范围；其他微信用户的预约返回 403，预约不存在或已删除返回 404。成功响应沿用后台 BaseController 结构：msg、code、data、time。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316688e0"
+  },
+  {
+    "id": 531316689,
+    "group": "预约订单",
+    "name": "获取预约订单列表",
+    "method": "GET",
+    "path": "/api/v1/reservation-orders",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页数量，默认 15",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "start_time",
+        "type": "string",
+        "required": false,
+        "hint": "预约开始时间下限，格式 Y-m-d H:i:s",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "end_time",
+        "type": "string",
+        "required": false,
+        "hint": "预约开始时间上限，格式 Y-m-d H:i:s；代码按 start_time <= end_time 筛选",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [],
+    "description": "权限 mini.auth；未绑定用户按当前微信 openid 查询，已绑定用户查询后台账户原数据权限与当前微信购买记录的并集并去重。扫码待支付单不进入列表，历史后台待支付单保持原规则。响应 code=0。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316689e0"
+  },
+  {
+    "id": 531316690,
+    "group": "预约订单",
+    "name": "创建预约订单",
+    "method": "POST",
+    "path": "/api/v1/reservation-orders",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "store_id",
+        "type": "integer",
+        "required": false,
+        "hint": "场地 ID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "start_time",
+        "type": "string",
+        "required": false,
+        "hint": "预约开始时间，格式 Y-m-d H:i:s",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "end_time",
+        "type": "string",
+        "required": false,
+        "hint": "预约结束时间，必须晚于 start_time",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_clound",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否使用云服务器：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "auto_server_config",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否自动配置服务器：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "auto_device_config",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否自动配置设备：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_resolution",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否开启 4K 分辨率：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_multiple",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否开启多路推流：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "is_data_analysis",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否开启直播数据分析：0 否，1 是；凭证支付开启时扣减1次分析额度",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "obs_record_enable",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否开启OBS直播录制：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "payment_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "支付方式：wechat 微信支付，voucher 公司凭证；不传默认 wechat",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "trade_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "微信支付交易类型：native Native 二维码支付，jsapi 小程序 JSAPI 支付；小程序入口不传时默认 jsapi",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "voucher_code",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "公司支付凭证码，payment_type=voucher 时必填",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "复用原直播预约订单创建。仅移除上游收费规则不连带拦截下级已有凭证下单；实际用券账户仍须通过本人收费规则校验，各来源层按保留的最后有效账户价格快照结算，来源券状态、有效期、额度和价格快照完整性继续校验。携带 scan_token 时普通微信用户可购买，按场地 time_slots 的 start_time/end_time 和 price 计费且仅微信支付，price 必须大于0并覆盖完整下单时段；本接口先创建 reservation_orders 和 reservations 并返回微信支付参数，服务端确认支付后按预约授权码复用后台球局创建流程，生成 matches 球局、lives 播放记录、原 orders 关联记录及直播/设备任务。开始和结束时间沿用用户下单时间，设备任务按后台规则在开始前一分钟调度。扫码消费者不填写授权码、order_no 或 match_id；当前扫码直播页面调用 POST /api/v1/mini/matches，该入口内部复用本接口相同能力。不传 scan_",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316690e0"
+  },
+  {
+    "id": 531316691,
+    "group": "预约订单",
+    "name": "获取未完成预约订单",
+    "method": "GET",
+    "path": "/api/v1/reservation-orders/unfinished",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "user_id",
+        "type": "integer",
+        "required": false,
+        "hint": "兼容后台口径的创建人 ID；小程序通常不需要传",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "获取当前小程序账号数据范围内尚未完成的待支付订单，不分页。小程序入口未传 user_id 时会默认使用当前绑定的主后台用户；外部小程序请求实际按绑定后台账号范围查询。待支付订单会主动查单同步，已支付订单同步后不再返回。成功响应复用后台 BaseController：msg、code、data、time。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316691e0"
+  },
+  {
+    "id": 531316692,
+    "group": "预约订单",
+    "name": "预约订单价格预览",
+    "method": "GET",
+    "path": "/api/v1/reservation-orders/price-preview",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "scan_token",
+        "type": "string",
+        "required": false,
+        "hint": "扫码消费者必传；由 POST /api/v1/scan/contexts 返回。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "store_id",
+        "type": "integer",
+        "required": false,
+        "hint": "扫码分支必传的场地 ID；原专业分支不需要。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "voucher_code",
+        "type": "string",
+        "required": false,
+        "hint": "非扫码专业分支可选；按本人绑定券所属账户已发布价估价，超管可代用；未选按本人账户价。不改变扫码场地零售价。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "start_time",
+        "type": "string",
+        "required": true,
+        "hint": "配置时段原始开始时间，格式 Y-m-d H:i:s；扫码分支允许早于当前时间",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "end_time",
+        "type": "string",
+        "required": true,
+        "hint": "配置时段原始结束时间，格式 Y-m-d H:i:s；扫码分支必须晚于 start_time 和当前时间",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "auto_device_config",
+        "type": "integer",
+        "required": false,
+        "hint": "是否自动配置设备：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "auto_server_config",
+        "type": "integer",
+        "required": false,
+        "hint": "是否自动配置服务器：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "is_resolution",
+        "type": "integer",
+        "required": false,
+        "hint": "是否开启 4K 分辨率：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "is_multiple",
+        "type": "integer",
+        "required": false,
+        "hint": "是否开启多路推流：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "is_director",
+        "type": "integer",
+        "required": false,
+        "hint": "是否开启直播运镜：0 否，1 是；与数据分析至少开启一项",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "is_data_analysis",
+        "type": "integer",
+        "required": false,
+        "hint": "是否开启直播数据分析：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "obs_record_enable",
+        "type": "integer",
+        "required": false,
+        "hint": "是否开启直播录制增值服务：0 否，1 是",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "本入口已统一响应：msg/code/data/time，成功code=200；失败读取msg，校验明细读取data.errors，并同时检查HTTP状态和业务code。同一资源的同等授权使用相同业务数据，不因是否绑定切换完整或精简响应。实际授权范围和业务模式的差异通过值及可见内容表达，字段集合一致。无权或无值的标量/对象为null，列表为空数组。扫码按场地时段销售价、专业模式按原账户/凭证价；只预览，不创建订单或预占额度。金额为number，service_prices为对象，service_items和pricing_slots为固定字段数组。专业模式额外返回quota_base_amount、quota_base_unit，并在service_items中返回当前生效单价及每单位凭证额度说明；扫码微信支付不消耗凭证，两个额度基准字段为null，额度说明字段也为null。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316692e0"
+  },
+  {
+    "id": 531316693,
+    "group": "预约订单",
+    "name": "导出预约订单",
+    "method": "GET",
+    "path": "/api/v1/reservation-orders/export",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "user_id",
+        "type": "integer",
+        "required": false,
+        "hint": "按创建人后台用户 ID 导出，仍受数据范围限制",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "voucher_code",
+        "type": "string",
+        "required": false,
+        "hint": "按公司支付凭证码导出",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "payment_method",
+        "type": "string",
+        "required": false,
+        "hint": "支付方式：voucher 公司凭证，wechat 微信，alipay 支付宝",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "payment_status",
+        "type": "string",
+        "required": false,
+        "hint": "支付状态：pending 待支付，paid 已支付，expired 已过期，cancelled 已取消，refunded 已退款",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "start_time",
+        "type": "string",
+        "required": false,
+        "hint": "支付时间开始，格式 Y-m-d H:i:s；与 end_time 同传",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "end_time",
+        "type": "string",
+        "required": false,
+        "hint": "支付时间结束，格式 Y-m-d H:i:s；必须晚于 start_time",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": null,
+    "keys": [],
+    "description": "按当前查询条件导出当前小程序账号数据范围内的预约订单 Excel 文件。返回文件流，不返回 JSON。支持按 user_id、voucher_code、payment_method、payment_status、payment_time 时间范围筛选；start_time 与 end_time 必须同时传。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316693e0"
+  },
+  {
+    "id": 531316694,
+    "group": "预约订单",
+    "name": "获取凭证码状态",
+    "method": "GET",
+    "path": "/api/v1/reservation-orders/voucher-status",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "检测当前小程序账号绑定后台用户下是否存在可用的公司支付凭证。该接口使用 Mini\\BaseController::ok 响应结构：code、message、data，不包含 time。仅从当前微信绑定的非人工冻结后台账户选择status=enabled且在有效期内的凭证；凭证本身frozen临时冻结或revoked作废也跳过。没有可用凭证时has_voucher=false、voucher=null，不注销微信登录。整张凭证冻结同时影响直播和录像权益，真实下单仍由服务端复核，不能只依赖此反显结果。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316694e0"
+  },
+  {
+    "id": 531316695,
+    "group": "预约订单",
+    "name": "获取授权码状态",
+    "method": "GET",
+    "path": "/api/v1/reservation-orders/auth-code-status",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "检测当前小程序账号绑定后台用户下是否存在尚未结束、未删除预约的授权码。该接口位于 mini.auth:bound 分组外，但会手动校验 token 和绑定关系。响应结构为 code、message、data，不包含 time。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316695e0"
+  },
+  {
+    "id": 531316696,
+    "group": "预约订单",
+    "name": "取消预约订单",
+    "method": "POST",
+    "path": "/api/v1/reservation-orders/{orderNo}/cancel",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderNo",
+        "type": "string",
+        "required": true,
+        "hint": "预约订单号",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "本入口已统一响应：msg/code/data/time，成功code=200；失败读取msg，校验明细读取data.errors，并同时检查HTTP状态和业务code。同一资源的同等授权使用相同业务数据，不因是否绑定切换完整或精简响应。实际授权范围和业务模式的差异通过值及可见内容表达，字段集合一致。无权或无值的标量/对象为null，列表为空数组。扫码买家与有权限的后台账号都经原业务控制器完成订单归属校验，执行同一取消流程并返回同一业务结果；不再按买家身份走独立快捷分支。取消请求可能同步到已支付状态，必须读取payment_state，不能仅凭请求成功认为订单已关闭。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316696e0"
+  },
+  {
+    "id": 531316697,
+    "group": "预约订单",
+    "name": "获取预约订单详情",
+    "method": "GET",
+    "path": "/api/v1/reservation-orders/{orderNo}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderNo",
+        "type": "string",
+        "required": true,
+        "hint": "预约订单号",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [],
+    "description": "权限 mini.auth；订单须属于后台账户原数据权限或当前微信购买记录。详情同时触发服务端查单，可返回当前支付中订单但不返回续付参数。响应 code=0。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316697e0"
+  },
+  {
+    "id": 531316698,
+    "group": "预约订单",
+    "name": "申请预约订单退款",
+    "method": "POST",
+    "path": "/api/v1/reservation-orders/{orderNo}/refund",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderNo",
+        "type": "string",
+        "required": true,
+        "hint": "预约订单号",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "reason",
+        "type": "string",
+        "required": true,
+        "hint": "退款申请原因，必填，最多 500 字",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "小程序用户申请预约订单退款。小程序如果绑定后台身份为 super_admin，可代任意订单申请退款；非超管仅可操作订单创建人属于当前小程序账号绑定后台身份可见创建人范围内的订单。仅已支付、支付成功后 24 小时内且没有待审核/已同意退款的订单可申请。普通订单须预约尚未开始；扫码直播处于待履约或失败且授权码未关联任何球局（包括已删除球局）时，不受计划开始时间限制。创建中禁止申请，响应can_apply_refund同步遵循此规则。申请成功创建 pending 退款，并更新 reservations.is_del=1 释放预约占用。成功响应复用后台 BaseController。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316698e0"
+  },
+  {
+    "id": 531316699,
+    "group": "预约订单",
+    "name": "取消预约订单退款申请",
+    "method": "POST",
+    "path": "/api/v1/reservation-orders/{orderNo}/refund/cancel",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderNo",
+        "type": "string",
+        "required": true,
+        "hint": "预约订单号",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "小程序用户取消当前待审核退款申请。只有 pending 状态可取消；取消后可重新申请，但仍需满足支付成功后 24 小时内。取消退款申请不会返还凭证额度，也不会恢复申请退款时已释放的预约占用。成功响应复用后台 BaseController。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316699e0"
+  },
+  {
+    "id": 531316700,
+    "group": "下拉选项",
+    "name": "获取设备下拉列表",
+    "method": "GET",
+    "path": "/api/v1/devices-options",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "store_id",
+        "type": "integer",
+        "required": false,
+        "hint": "按场地 ID 筛选。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "hint": "按设备状态筛选。",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。返回绑定账号数据权限范围内、未删除的父级主设备下拉项，不直接展开子相机；可按 store_id 和设备 status 精确筛选，响应包含总数以及设备 ID、名称、流地址和所属场地 ID。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316700e0"
+  },
+  {
+    "id": 531316701,
+    "group": "下拉选项",
+    "name": "获取球馆下拉列表",
+    "method": "GET",
+    "path": "/api/v1/stadiums-options",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "shop_type",
+        "type": "string",
+        "required": false,
+        "hint": "球馆类型筛选；不传返回权限范围内全部启用球馆。",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "权限 mini.auth，只要求有效微信登录。该接口兼容专业表单和‘我的直播’筛选：普通微信用户只返回本人录像、直播历史订单涉及的启用球馆；已绑定用户再合并原后台账号可见范围，绑定前或跨商户购买记录仍可作为筛选项。该权限只用于读取选项，不授予球馆管理能力。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316701e0"
+  },
+  {
+    "id": 531316702,
+    "group": "下拉选项",
+    "name": "获取指定球馆的场地下拉列表",
+    "method": "GET",
+    "path": "/api/v1/fields-options/{stadiumId}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "stadiumId",
+        "type": "integer",
+        "required": true,
+        "hint": "球馆 ID。必须是 /stadiums-options 返回的 id。",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。兼容旧小程序接口：先确认 stadiumId 位于绑定账号可见球馆范围，再返回该球馆下启用且未删除的场地下拉项；每项包含 ID、名称、预约时段配置、场地类型原始编码和随 Accept-Language 变化的展示名称。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316702e0"
+  },
+  {
+    "id": 531316703,
+    "group": "下拉选项",
+    "name": "获取服务器下拉列表",
+    "method": "GET",
+    "path": "/api/v1/servers-options",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "stream_type",
+        "type": "string",
+        "required": false,
+        "hint": "按服务器类型筛选；g1_cloud_server 会按 g1_server 兼容处理。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "hint": "按服务器状态筛选。",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。返回绑定账号数据权限范围内且未删除的服务器下拉项，可按 stream_type 和 status 精确筛选；g1_cloud_server 会兼容映射为 g1_server，响应包含服务器 ID、显示名称和 server_sn。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316703e0"
+  },
+  {
+    "id": 531316704,
+    "group": "下拉选项",
+    "name": "获取后台用户下拉列表",
+    "method": "GET",
+    "path": "/api/v1/users/select-options",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "keyword",
+        "type": "string",
+        "required": false,
+        "hint": "按用户名、昵称或手机号搜索。",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。返回当前绑定后台身份可见创建人范围内的后台用户选项，可用 keyword 同时搜索 username、nickname 和 phone；响应包含角色、创建关系、创建人名称和创建时间，供筛选或选择创建人。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316704e0"
+  },
+  {
+    "id": 531316705,
+    "group": "下拉选项",
+    "name": "获取场地下拉列表",
+    "method": "GET",
+    "path": "/api/v1/stores-options",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "shop_id",
+        "type": "integer",
+        "required": false,
+        "hint": "按球馆 ID 筛选。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "is_sale",
+        "type": "integer",
+        "required": false,
+        "hint": "按是否可售筛选。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "is_private",
+        "type": "integer",
+        "required": false,
+        "hint": "按是否私有筛选。",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "权限 mini.auth，只要求有效微信登录。该接口兼容专业表单和本人录像/直播订单筛选：普通微信用户只返回本人历史订单涉及且仍启用的场地；已绑定用户再合并原后台账号可见范围。可按 shop_id、is_sale、is_private 筛选；读取选项不授予场地、设备或服务器管理能力。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316705e0"
+  },
+  {
+    "id": 531316706,
+    "group": "下拉选项",
+    "name": "获取群组下拉列表",
+    "method": "GET",
+    "path": "/api/v1/groups",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。返回当前绑定后台身份数据权限范围内可见且有效的群组选项，用于创建或编辑录像时选择 viewable_groups；响应包含群组总数以及每个群组的 ID 和名称，不返回群组成员明细。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316706e0"
+  },
+  {
+    "id": 531316707,
+    "group": "支付凭证",
+    "name": "查询当前用户可用凭证",
+    "method": "GET",
+    "path": "/api/v1/payment-vouchers/available",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "business_type",
+        "type": "string",
+        "required": true,
+        "hint": "业务类型：reservation_orders 预约订单，recordings 录像订单",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "可用额度已扣除扫码支付中预占；预约订单或录像下单页反显凭证列表。小程序账号必须已绑定后台用户。传 business_type=reservation_orders 或 recordings，返回绑定后台账号下仍在有效期内、来源链有效且小时额度或分析次数任一有余额的凭证。小时为0但仍有分析次数也返回；可选不代表足够支付本单，下单仍按实际服务报价和来源账复核，分析次数不能替代小时费用。直播和录像凭证都返回 data_analysis_session_limit、used_data_analysis_sessions、remaining_data_analysis_sessions。直播和录像选择数据分析时均检查并消耗1次，分析费用不计入时长额度。录像时长额度按折后录像及 UHD 费用 / 30 元每小时折算，直播时长额度按折后小时收费项 / 249 元每小时折算；两类业务的数据分析费用均不计入时长额度。人工冻结账户的凭证不出现在可用列表；同一微信绑定多个后台账户时只过滤冻结账户，其余正常账户",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316707e0"
+  },
+  {
+    "id": 531316708,
+    "group": "录像",
+    "name": "查询录像订单列表",
+    "method": "GET",
+    "path": "/api/v1/recording-orders",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页条数，默认 15，最大 100",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "start_time",
+        "type": "string",
+        "required": false,
+        "hint": "录像开始时间筛选下限，查询 start_time >= 该值",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "end_time",
+        "type": "string",
+        "required": false,
+        "hint": "录像开始时间筛选上限，查询 start_time <= 该值",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [],
+    "description": "权限 mini.auth；未绑定用户按当前微信 openid 查询，已绑定用户查询后台账户原数据权限与当前微信购买记录的并集并去重。扫码待支付单不进入列表，历史后台待支付单保持原规则。响应 code=0。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316708e0"
+  },
+  {
+    "id": 531316709,
+    "group": "录像",
+    "name": "查询录像待支付订单",
+    "method": "GET",
+    "path": "/api/v1/recording-orders/unfinished",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "查询当前小程序用户或其绑定后台账号名下的有效录像待支付订单。待支付订单 30 分钟过期，过期后不再参与录像时间冲突占用。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316709e0"
+  },
+  {
+    "id": 531316710,
+    "group": "录像",
+    "name": "查询录像支付订单",
+    "method": "GET",
+    "path": "/api/v1/recording-orders/{orderNo}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderNo",
+        "type": "string",
+        "required": true,
+        "hint": "录像订单号",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [],
+    "description": "权限 mini.auth；订单须属于后台账户原数据权限或当前微信购买记录。详情同时触发服务端查单，可返回当前支付中订单但不返回续付参数。响应 code=0。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316710e0"
+  },
+  {
+    "id": 531316711,
+    "group": "录像",
+    "name": "取消录像待支付订单",
+    "method": "POST",
+    "path": "/api/v1/recording-orders/{orderNo}/cancel",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderNo",
+        "type": "string",
+        "required": true,
+        "hint": "录像订单号",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "本入口已统一响应：msg/code/data/time，成功code=200；失败读取msg，校验明细读取data.errors，并同时检查HTTP状态和业务code。同一资源的同等授权使用相同业务数据，不因是否绑定切换完整或精简响应。实际授权范围和业务模式的差异通过值及可见内容表达，字段集合一致。无权或无值的标量/对象为null，列表为空数组。扫码买家与有权限的后台账号都经原业务控制器完成订单归属校验，执行同一取消流程并返回同一业务结果；不再按买家身份走独立快捷分支。取消请求可能同步到已支付状态，必须读取payment_state，不能仅凭请求成功认为订单已关闭。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316711e0"
+  },
+  {
+    "id": 531316712,
+    "group": "录像",
+    "name": "小程序申请录像订单退款",
+    "method": "POST",
+    "path": "/api/v1/recording-orders/{orderNo}/refund",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderNo",
+        "type": "string",
+        "required": true,
+        "hint": "录像订单号",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "reason",
+        "type": "string",
+        "required": true,
+        "hint": "退款申请原因，必填，最多 500 字",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "小程序用户申请录像订单退款。该接口是用户基本权益，不走后台 RBAC。小程序如果绑定的后台身份为 super_admin，可代任意订单申请退款；小程序非超管仅可操作订单创建人属于当前小程序账号绑定后台身份可见创建人范围内的订单，不再按当前 openid 放行。仅已支付、支付成功后 24 小时内、录像尚未开始且没有待审核/已同意退款的订单可申请。申请成功会同步取消对应 recordings 任务、停止 recording_cameras 并释放录像时间占用，仍需等待超管审核退款；取消退款申请不会自动恢复已取消录像。reason 必填，最多 500 字。返回结构复用后台 success 格式：msg、code、data、time。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316712e0"
+  },
+  {
+    "id": 531316713,
+    "group": "录像",
+    "name": "小程序取消录像订单退款申请",
+    "method": "POST",
+    "path": "/api/v1/recording-orders/{orderNo}/refund/cancel",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "orderNo",
+        "type": "string",
+        "required": true,
+        "hint": "录像订单号",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "小程序用户取消当前待审核退款申请。该接口是用户基本权益，不走后台 RBAC。小程序如果绑定的后台身份为 super_admin，可代任意订单取消待审核退款申请；小程序非超管仅可操作订单创建人属于当前小程序账号绑定后台身份可见创建人范围内的订单，不再按当前 openid 放行。只有 pending 状态可取消；取消后可重新申请，但仍需满足支付后 24 小时内且录像未开始的规则。注意：取消退款申请只取消退款流程，不会自动恢复申请退款时已取消的录像任务。返回结构复用后台 success 格式：msg、code、data、time。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316713e0"
+  },
+  {
+    "id": 531316714,
+    "group": "录像",
+    "name": "获取录像列表",
+    "method": "GET",
+    "path": "/api/v1/recordings",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "当前页，默认1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页条数，1至100，默认15",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "recording_name",
+        "type": "string",
+        "required": false,
+        "hint": "内容名称模糊过滤，去首尾空白后与store_name等条件取交集",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "created_by",
+        "type": "integer",
+        "required": false,
+        "hint": "创建人后台用户 ID。仍会叠加当前小程序绑定身份的数据权限。；仅原授权查询分支沿用，游客或scope=public分支不使用此参数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "shop_id",
+        "type": "integer",
+        "required": false,
+        "hint": "球馆 ID，按录像关联场地 fields.shop_id 过滤。；仅原授权查询分支沿用，游客或scope=public分支不使用此参数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "shop_type",
+        "type": "string",
+        "required": false,
+        "hint": "球馆类型筛选，按录像关联场地 fields.shop_id 对应的 stadiums.shop_type 精确过滤。当前支持：basketball=篮球，football=足球，tennis=网球，badminton=羽毛球，volleyball=排球，table_tennis=乒乓球。；仅原授权查询分支沿用，游客或scope=public分支不使用此参数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "store_id",
+        "type": "integer",
+        "required": false,
+        "hint": "场地 ID，对应 recordings.store_id / fields.id。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "data_analysis_enable",
+        "type": "integer",
+        "required": false,
+        "hint": "按数据分析开关精确筛选：0=关闭，1=开启。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "is_test",
+        "type": "integer",
+        "required": false,
+        "hint": "按测试录像标记精确筛选：0=正式录像，1=测试录像。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "sport_type",
+        "type": "string",
+        "required": false,
+        "hint": "运动类型英文值；与名称、场地及其它筛选取交集",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "recording_id",
+        "type": "integer",
+        "required": false,
+        "hint": "录像 ID，精确匹配 recordings.id。与 recording_ids 同时传时取交集。；仅原授权查询分支沿用，游客或scope=public分支不使用此参数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "recording_ids",
+        "type": "string",
+        "required": false,
+        "hint": "录像 ID 列表，支持英文逗号分隔字符串；只返回这些 ID 中当前用户有权限查看的录像。；仅原授权查询分支沿用，游客或scope=public分支不使用此参数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "video_status",
+        "type": "string",
+        "required": false,
+        "hint": "视频状态筛选，按 recordings.video_status 精确匹配；常见值：pending 待处理，recording 录制中，recorded 已录制，uploaded 已上传，completed 已完成，cancelled 已取消。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "upload_status",
+        "type": "string",
+        "required": false,
+        "hint": "上传状态筛选。可用值：not_started=未开始，preparing=准备中，uploading=上传中，completed=已完成，failed=失败，partial=部分成功。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "type",
+        "type": "string",
+        "required": false,
+        "hint": "列表模式：video=排除 video_status=cancelled；plan=计划列表，不分页且只返回基础字段；不传则普通分页列表。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "date_range[]",
+        "type": "array",
+        "required": false,
+        "hint": "录像开始日期范围，传两个日期，例如 date_range[]=2026-05-15&date_range[]=2026-05-21；后端按 start_time 在当天 00:00:00 到 23:59:59 之间过滤。；仅原授权查询分支沿用，游客或scope=public分支不使用此参数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "start_time",
+        "type": "string",
+        "required": false,
+        "hint": "完整时间范围开始；须与end_time同时填写，匹配记录开始不早于本值",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "end_time",
+        "type": "string",
+        "required": false,
+        "hint": "完整时间范围结束；须晚于start_time，匹配记录结束不晚于本值",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "year",
+        "type": "integer",
+        "required": false,
+        "hint": "按录像开始时间年份过滤，例如 2026。；仅原授权查询分支沿用，游客或scope=public分支不使用此参数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "month",
+        "type": "integer",
+        "required": false,
+        "hint": "按录像开始时间月份过滤，1-12。；仅原授权查询分支沿用，游客或scope=public分支不使用此参数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "day",
+        "type": "integer",
+        "required": false,
+        "hint": "按录像开始时间的日过滤，1-31。与 year、month 同时传时定位到某一天。；仅原授权查询分支沿用，游客或scope=public分支不使用此参数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "viewable_groups",
+        "type": "string",
+        "required": false,
+        "hint": "可见群组 ID 筛选，多个 ID 用英文逗号分隔；按 recording_groups.groups_id 过滤。；仅原授权查询分支沿用，游客或scope=public分支不使用此参数",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "scope",
+        "type": "string",
+        "required": false,
+        "hint": "查看范围；all原权限与公开并集、mine原权限、public仅公开",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "store_name",
+        "type": "string",
+        "required": false,
+        "hint": "场地名称模糊匹配，与直播/录像名称及原有筛选取交集",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": false,
+        "hint": "可选小程序token原值；不传或失效仅按游客公开范围读取",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "本入口已统一响应：msg/code/data/time，成功code=200；失败读取msg，校验明细读取data.errors，并同时检查HTTP状态和业务code。同一资源的同等授权使用相同业务数据，不因是否绑定切换完整或精简响应。实际授权范围和业务模式的差异通过值及可见内容表达，字段集合一致。无权或无值的标量/对象为null，列表为空数组。分页固定为data.current_page/result/total/per_page/last_page；直播固定附带recording_voucher_usage_summary。录像sport_type固定英文值，显示使用sport_type_label；service_state取video_status。scope=public仅公开、mine原权限须登录、all两者并集；默认登录all、游客public。名称与场地模糊筛选取交集。原账号授权与本人有效购买授权均复用完整业务数据，同等授权下绑定前后字段值一致，不以绑定状态切换精简版本；",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316714e0"
+  },
+  {
+    "id": 531316715,
+    "group": "录像",
+    "name": "创建录像订单",
+    "method": "POST",
+    "path": "/api/v1/recordings",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "recording_name",
+        "type": "string",
+        "required": false,
+        "hint": "录像名称，最长 255 字符。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "start_time",
+        "type": "string",
+        "required": false,
+        "hint": "录像开始时间。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "end_time",
+        "type": "string",
+        "required": false,
+        "hint": "录像结束时间，必须晚于 start_time。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "store_id",
+        "type": "string",
+        "required": false,
+        "hint": "场地 ID，可传整数或字符串。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "sport_type",
+        "type": "string",
+        "required": false,
+        "hint": "运动类型。支持 basketball、football、tennis、badminton、volleyball、table_tennis；兼容数字 1=篮球、2=足球。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "payment_type",
+        "type": "string",
+        "required": false,
+        "hint": "支付方式，必填：wechat 微信支付，voucher 凭证码支付。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "trade_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "微信支付交易类型：jsapi 小程序 JSAPI 支付。小程序默认 jsapi，通常不需要传。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "voucher_code",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "凭证码支付使用的凭证码；payment_type=voucher 时必填，且凭证 business_type 必须为 recordings。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "bitrate",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "录像码率：hd 高清，uhd 超高清；uhd 按后端规则加收费用。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "data_analysis_enable",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "是否开启数据分析：0 否，1 是；凭证支付开启时需有至少 1 场剩余数据分析次数。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "viewable_groups",
+        "type": [
+          "array",
+          "null"
+        ],
+        "required": false,
+        "hint": "可见群组 ID 数组。不传则按后台默认可见范围。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "description",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "录像备注说明。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "扫码分支：携带scan_token时使用MiniScanCreateInput，无需后台绑定，仅允许微信支付；已经开始但尚未结束的配置时段仍可创建，前端须原样传完整起止时间，后端按完整时段计费并在创建时重新校验结束时间和占用状态；消费者按场地time_slots的record_start_time/record_end_time和record_price计费，历史数据缺少录像专属时间时沿用start_time/end_time，record_price必须大于0且对应录像时间覆盖完整下单时段，否则按配置不完整拒绝下单；商户成本按项目默认价和球馆创建人折扣预占并实际扣额；响应为MiniScanOrderResponse（code=0,message,data）。不携带scan_token仍要求后台绑定并保留以下原专业契约：创建小程序录像订单。payment_type 必填且只能传 wechat 或 voucher；payment_type=wechat 时默认 JSAPI 支付，后端先创建",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316715e0"
+  },
+  {
+    "id": 531316716,
+    "group": "录像",
+    "name": "预览录像订单金额",
+    "method": "GET",
+    "path": "/api/v1/recordings/price-preview",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "scan_token",
+        "type": "string",
+        "required": false,
+        "hint": "扫码消费者必传；由 POST /api/v1/scan/contexts 返回。已绑定专业用户按原流程预览时不传。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "voucher_code",
+        "type": "string",
+        "required": false,
+        "hint": "非扫码专业分支可选；按本人绑定券所属账户已发布价估价，超管可代用；未选按本人账户价。不改变扫码场地零售价。",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "start_time",
+        "type": "string",
+        "required": true,
+        "hint": "配置时段原始开始时间，格式：Y-m-d H:i:s；扫码分支允许早于当前时间",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "end_time",
+        "type": "string",
+        "required": true,
+        "hint": "配置时段原始结束时间，格式：Y-m-d H:i:s；扫码分支必须晚于 start_time 和当前时间",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "store_id",
+        "type": "integer",
+        "required": true,
+        "hint": "场地 ID。后端会按该场地下在线且有 SD 卡的有效摄像头计费",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "bitrate",
+        "type": "string",
+        "required": false,
+        "hint": "录像码率：hd 高清，uhd 超高清；uhd 按每台有效摄像头每小时加收 20 元",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "data_analysis_enable",
+        "type": "integer",
+        "required": false,
+        "hint": "是否开启数据分析：0 否，1 是；开启固定加收 1500 元/次",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "本入口已统一响应：msg/code/data/time，成功code=200；失败读取msg，校验明细读取data.errors，并同时检查HTTP状态和业务code。同一资源的同等授权使用相同业务数据，不因是否绑定切换完整或精简响应。实际授权范围和业务模式的差异通过值及可见内容表达，字段集合一致。无权或无值的标量/对象为null，列表为空数组。扫码按场地时段销售价、专业模式按原账户/凭证价；只预览，不创建订单或预占额度。金额为number，service_prices为对象，service_items和pricing_slots为固定字段数组。专业模式额外返回quota_base_amount、quota_base_unit，并在service_items中返回当前生效单价及每单位凭证额度说明；扫码微信支付不消耗凭证，两个额度基准字段为null，额度说明字段也为null。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316716e0"
+  },
+  {
+    "id": 531316717,
+    "group": "录像",
+    "name": "获取录像详情",
+    "method": "GET",
+    "path": "/api/v1/recordings/{id}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "录像 ID，对应 recordings.id",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": false,
+        "hint": "可选小程序token原值；不传或失效仅按游客公开范围读取",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "本入口已统一响应：msg/code/data/time，成功code=200；失败读取msg，校验明细读取data.errors，并同时检查HTTP状态和业务code。同一资源的同等授权使用相同业务数据，不因是否绑定切换完整或精简响应。实际授权范围和业务模式的差异通过值及可见内容表达，字段集合一致。无权或无值的标量/对象为null，列表为空数组。公开观看不授予编辑、删除、设备控制或下载权益。can_manage按本资源原管理权限返回；录像播放结合service_state、content_available及cameras[].orig_play_url判断。不存在404，无观看权限403。原账号授权与本人有效购买授权均复用完整业务数据，同等授权下绑定前后字段值一致，不以绑定状态切换精简版本；仅公开观看按原公开范围输出。列表显式scope=public时只读取公开视图。查看授权不增加编辑、删除、设备控制或退款管理权限。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316717e0"
+  },
+  {
+    "id": 531316718,
+    "group": "录像",
+    "name": "更新录像任务",
+    "method": "PUT",
+    "path": "/api/v1/recordings/{id}",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "录像 ID，对应 recordings.id",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "recording_name",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "录像名称",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "start_time",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "录像开始时间",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "end_time",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "录像结束时间，必须晚于 start_time",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "sport_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "运动类型：basketball 篮球，football 足球，tennis 网球，badminton 羽毛球，volleyball 排球，table_tennis 乒乓球；兼容数字 1 篮球、2 足球",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "viewable_groups",
+        "type": [
+          "array",
+          "null"
+        ],
+        "required": false,
+        "hint": "可见群组 ID 数组",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "description",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "录像备注说明",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "需要已绑定后台账号的小程序 token。编辑当前绑定后台账号数据权限范围内的录像任务，只传需要修改的字段；end_time 必须晚于 start_time，viewable_groups 用于覆盖录像可见群组。成功响应只返回 recording_id 和业务消息，不返回完整详情。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316718e0"
+  },
+  {
+    "id": 531316719,
+    "group": "录像",
+    "name": "删除录像任务",
+    "method": "DELETE",
+    "path": "/api/v1/recordings/{id}",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "录像 ID，对应 recordings.id，不是订单 ID",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "需要有效小程序 token。普通扫码用户无需绑定后台账号，只能删除当前微信本人已付款、已扣商户额度且未退款、原订单未删除的扫码录像；已绑定账号同时保留原后台管理范围。仅公开可见、分享可见或录像上的 user_openid 相同均不授予删除权限。can_manage 仍表示原后台管理权限，本人扫码删除单独校验订单归属，不授予编辑、场地或设备管理权限。待支付录像不能删除，应取消原订单；删除不自动退款或返还额度。【前端调用前必须二次确认】删除录像会连带软删除该录像产生的全部集锦视频；删除后不再包含有效视频的集锦也会软删除，仍含其他录像视频的混合集锦会保留。事务提交后会真实删除 aStor/阿里云 VOD 中的录像源文件、算法视频、关联集锦成片及相应 aStor 封面，并通知协处理服务器删除任务；外部文件不可恢复，单个文件删除失败会记录日志但不回滚数据库软删除。成功时 data 返回 recording_id 和 message。业务拒绝沿用原删除接口响应，客户端同时检查业务 code。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316719e0"
+  },
+  {
+    "id": 531316720,
+    "group": "录像",
+    "name": "取消录像任务",
+    "method": "POST",
+    "path": "/api/v1/recordings/cancel/{id}",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "录像 ID，对应 recordings.id",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "request_reason",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "仅已绑定后台账号可用。传入非空值时尝试创建待审核退款申请；普通微信用户不得传此字段。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "需要有效小程序 token。普通微信用户无需绑定后台账号，可取消本人已付款、已扣商户额度且未退款并仍可取消的扫码录像；取消只停止任务，不自动退款或返还商户额度，普通用户不得传 request_reason，如需退款须线下联系商户。已绑定用户继续按原后台管理范围操作，并可选传 request_reason 创建待超管审核的退款申请。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316720e0"
+  },
+  {
+    "id": 531316721,
+    "group": "录像",
+    "name": "提前开始录像",
+    "method": "POST",
+    "path": "/api/v1/recordings/early-start/{id}",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "录像 ID，对应 recordings.id",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "需要有效小程序 token，无需绑定后台账号。普通微信用户只能操作本人已付款、已扣商户额度且未退款的扫码录像；已绑定用户仍可按原后台账号及群组管理范围操作。后台更新实际开始时间并向该录像的有效机位下发开始命令；command_results 返回逐机位命令结果。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316721e0"
+  },
+  {
+    "id": 531316722,
+    "group": "录像",
+    "name": "提前结束录像",
+    "method": "POST",
+    "path": "/api/v1/recordings/early-end/{id}",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "录像 ID，对应 recordings.id",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "需要有效小程序 token，无需绑定后台账号。普通微信用户只能操作本人已付款、已扣商户额度且未退款的扫码录像；已绑定用户仍可按原后台账号及群组管理范围操作。后台更新实际结束时间和时长，并向有效机位下发结束/上传命令。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316722e0"
+  },
+  {
+    "id": 531316723,
+    "group": "录像",
+    "name": "停止录像",
+    "method": "POST",
+    "path": "/api/v1/recordings/stop/{id}",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "录像 ID，对应 recordings.id",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "msg",
+      "code",
+      "data",
+      "time"
+    ],
+    "description": "需要有效小程序 token，无需绑定后台账号。普通微信用户只能操作本人已付款、已扣商户额度且未退款的扫码录像；已绑定用户仍可按原后台账号及群组管理范围操作。接口向关联机位下发停止命令并返回机位数量、主相机 ID 和逐机位命令结果；它是运行控制操作，不等同于删除录像。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316723e0"
+  },
+  {
+    "id": 531316724,
+    "group": "录像",
+    "name": "创建录像分享令牌",
+    "method": "POST",
+    "path": "/api/v1/recordings/share-token",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要加 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "recording_ids",
+        "type": [
+          "array",
+          "null"
+        ],
+        "required": false,
+        "hint": "指定分享的录像 ID 数组，最多 100 条",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "filters",
+        "type": [
+          "object",
+          "null"
+        ],
+        "required": false,
+        "hint": "recording_ids 和 filters 至少传一个；filters 必须包含真实业务筛选条件，不能只传空对象或 token/openid 等内部字段",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "expires_in_days",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "required": false,
+        "hint": "有效天数，默认 7 天",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token。普通微信用户只能按 recording_ids 分享本人已付款、已扣商户额度且未退款的录像，完成状态以 recordings.video_status=completed 为准，不要求主表旧 recording_status、upload_status 同步完成；已绑定用户还可按原后台数据权限使用 recording_ids 或 filters 分享。两者至少传一个，filters 必须包含真实业务筛选条件。令牌默认有效 7 天，可通过 expires_in_days 设置 1 至 30 天。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316724e0"
+  },
+  {
+    "id": 531316725,
+    "group": "录像分享",
+    "name": "查询录像分享令牌信息",
+    "method": "GET",
+    "path": "/api/v1/recordings/shared-info",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "share_token",
+        "type": "string",
+        "required": true,
+        "hint": "权限补充：mini.auth；普通用户只能指定本人已购、录制及上传完成的录像ID，禁止场馆过滤式分享；持有效令牌者免费观看指定内容，期限沿用原值。已绑定专业权限保留。分享令牌，由 /api/v1/recordings/share-token 创建返回",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "msg",
+      "data",
+      "time"
+    ],
+    "description": "公开分享接口，不校验小程序登录 token，但必须传有效 share_token。用于打开分享页时先确认分享是否存在、是否过期、包含多少条指定录像，以及该分享是否按 filters 条件生成。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316725e0"
+  },
+  {
+    "id": 531316726,
+    "group": "录像分享",
+    "name": "获取分享录像列表",
+    "method": "GET",
+    "path": "/api/v1/recordings/shared-list",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "share_token",
+        "type": "string",
+        "required": true,
+        "hint": "权限补充：mini.auth；普通用户只能指定本人已购、录制及上传完成的录像ID，禁止场馆过滤式分享；持有效令牌者免费观看指定内容，期限沿用原值。已绑定专业权限保留。分享令牌，由 /api/v1/recordings/share-token 创建返回",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "msg",
+      "data",
+      "time"
+    ],
+    "description": "公开分享接口，不校验小程序登录 token，但必须传有效 share_token。只校验 share_token 是否有效，并按分享令牌绑定的 recording_ids 或 filters 拉取录像列表；调用时传 page_num/page_size 不会覆盖令牌内 filters。若令牌绑定 recording_ids，会自动限定这些录像 ID 并按 ID 数量设置 page_size，不再叠加分享创建者的数据权限或群组权限。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316726e0"
+  },
+  {
+    "id": 531316727,
+    "group": "录像分享",
+    "name": "获取分享录像详情",
+    "method": "GET",
+    "path": "/api/v1/recordings/shared-detail",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "share_token",
+        "type": "string",
+        "required": true,
+        "hint": "权限补充：mini.auth；普通用户只能指定本人已购、录制及上传完成的录像ID，禁止场馆过滤式分享；持有效令牌者免费观看指定内容，期限沿用原值。已绑定专业权限保留。分享令牌，由 /api/v1/recordings/share-token 创建返回",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "msg",
+      "data",
+      "time"
+    ],
+    "description": "公开分享接口，不校验小程序登录 token，但必须传有效 share_token。只校验 share_token 是否有效；仅当该分享令牌明确绑定且只绑定一个 recording_id 时可使用本接口；如果分享里包含多个录像，需要调用 /api/v1/recordings/shared-detail/{id} 并在路径中指定录像 ID，不再叠加分享创建者的数据权限或群组权限。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316727e0"
+  },
+  {
+    "id": 531316728,
+    "group": "录像分享",
+    "name": "按 ID 获取分享录像详情",
+    "method": "GET",
+    "path": "/api/v1/recordings/shared-detail/{id}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "id",
+        "type": "integer",
+        "required": true,
+        "hint": "录像 ID",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "share_token",
+        "type": "string",
+        "required": true,
+        "hint": "权限补充：mini.auth；普通用户只能指定本人已购、录制及上传完成的录像ID，禁止场馆过滤式分享；持有效令牌者免费观看指定内容，期限沿用原值。已绑定专业权限保留。分享令牌，由 /api/v1/recordings/share-token 创建返回",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 200,
+    "keys": [
+      "code",
+      "msg",
+      "data",
+      "time"
+    ],
+    "description": "公开分享接口，不校验小程序登录 token，但必须传有效 share_token。只校验 share_token 是否有效；用于多录像分享或列表点击详情场景。如果分享令牌绑定了 recording_ids，路径 id 必须在绑定范围内，否则返回 403；如果分享令牌按 filters 生成，路径 id 必须命中该 filters 范围，否则返回 403。不再叠加分享创建者的数据权限或群组权限。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316728e0"
+  },
+  {
+    "id": 531316729,
+    "group": "测试接口",
+    "name": "获取单个测试 OpenID",
+    "method": "GET",
+    "path": "/api/v1/test/openid",
+    "safe": false,
+    "fields": [],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "无需 token。生成并返回一个固定格式的虚拟 OpenID，供本地或测试环境快速构造小程序用户身份；接口仅在非 production 环境注册，生产环境不存在该路由，业务代码和正式前端不得依赖其返回值。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316729e0"
+  },
+  {
+    "id": 531316730,
+    "group": "测试接口",
+    "name": "批量获取测试 OpenID",
+    "method": "GET",
+    "path": "/api/v1/test/openids",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "count",
+        "type": "integer",
+        "required": false,
+        "hint": "生成数量，范围 1-100",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "无需 token。按 count 批量生成虚拟 OpenID，数量最小 1、最大 100，供本地或测试环境准备多用户测试数据；接口仅在非 production 环境注册，生成结果不代表真实微信用户，生产业务不得使用。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316730e0"
+  },
+  {
+    "id": 531316731,
+    "group": "测试接口",
+    "name": "根据 openid 生成测试 Token",
+    "method": "POST",
+    "path": "/api/v1/test/generate-token",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "body",
+        "name": "openid",
+        "type": "string",
+        "required": true,
+        "hint": "测试 OpenID 或微信登录得到的 OpenID",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "session_key",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "微信 session_key。未传时会尝试读取缓存中的 session_key",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "根据 openid 和 session_key 直接生成小程序登录 token。生成的 token 只存在当前小程序服务实例的缓存中；请求线上接口必须使用线上接口生成的 token。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316731e0"
+  },
+  {
+    "id": 531316732,
+    "group": "测试接口",
+    "name": "快速测试支付流程",
+    "method": "POST",
+    "path": "/api/v1/test/payment-flow",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "body",
+        "name": "order_id",
+        "type": "integer",
+        "required": true,
+        "hint": "订单 ID",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "无需 token。根据已有测试订单 ID 生成测试 OpenID 和支付流程占位数据，用于非 production 环境快速联调旧支付页面；当前小程序正式业务已不依赖该测试支付流程，接口不会替代真实微信支付回调，也不应在生产环境或正式订单处理中调用。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316732e0"
+  },
+  {
+    "id": 531316733,
+    "group": "测试接口",
+    "name": "创建测试订单",
+    "method": "GET",
+    "path": "/api/v1/test/create-order",
+    "safe": false,
+    "fields": [],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "仅在 APP_ENV 非 production 时注册。调用后会在 orders 表真实创建一条金额为 99.99 元的测试订单，并返回可直接用于测试支付流程的 order_id、order_number 和 test_body；该接口会写入数据库，不应在生产环境调用。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316733e0"
+  },
+  {
+    "id": 531316734,
+    "group": "测试接口",
+    "name": "获取最新订单",
+    "method": "GET",
+    "path": "/api/v1/test/latest-order",
+    "safe": false,
+    "fields": [],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "仅在 APP_ENV 非 production 时注册。按 orders.id 倒序读取当前数据库最新一条订单，用于确认上一条测试订单是否创建成功以及检查支付状态；该接口不限定订单创建人，不应作为正式业务查询接口。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316734e0"
+  },
+  {
+    "id": 531316735,
+    "group": "用户中心",
+    "name": "用户中心聚合信息",
+    "method": "GET",
+    "path": "/api/v1/userInfo",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录token原值，不要加Bearer前缀",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序token（mini.auth），无需后台绑定或RBAC权限。普通用户返回本人资料、本人有效已购直播/录像统计、本人可见直播订单数量及最近10条已购直播；highlight_count、device_count、total_views为0且highlights为空，不查询后台管理数据。已绑定用户返回小程序资料、后台账号绑定摘要，并将全部后台账号权限范围与当前微信本人跨店购买取并集、去重；任一账号为super_admin时可查看全部数据。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316735e0"
+  },
+  {
+    "id": 531316736,
+    "group": "用户中心",
+    "name": "用户可见球局分页列表",
+    "method": "GET",
+    "path": "/api/v1/userMatches",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "推荐页码，默认1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "推荐每页条数，默认15，最大100",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page",
+        "type": "integer",
+        "required": false,
+        "hint": "兼容旧页码；传入时优先于page_num",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "per_page",
+        "type": "integer",
+        "required": false,
+        "hint": "兼容旧每页条数；传入时优先于page_size，最大100",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "matches_name",
+        "type": "string",
+        "required": false,
+        "hint": "球局名称模糊查询，最长255字符",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "matches_type",
+        "type": "integer",
+        "required": false,
+        "hint": "运动类型：1篮球、2足球、3其他、4排球",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "matches_status",
+        "type": "string",
+        "required": false,
+        "hint": "球局状态原值精确筛选，例如未开始、进行中、已结束、已取消",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "shop_id",
+        "type": "integer",
+        "required": false,
+        "hint": "球馆ID精确筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "stores_id",
+        "type": "integer",
+        "required": false,
+        "hint": "场地ID精确筛选",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录token原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token，不要求绑定后台账号。未绑定用户只返回当前微信已支付且未退款的扫码直播；已绑定用户返回后台账号原数据范围与当前微信跨店购买直播的并集。按 start_time 倒序分页。推荐使用 page_num/page_size；为兼容旧前端仍接受 page/per_page，若两组同时传入则 page/per_page 优先。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316736e0"
+  },
+  {
+    "id": 531316737,
+    "group": "用户中心",
+    "name": "用户可见集锦视频分页列表",
+    "method": "GET",
+    "path": "/api/v1/userHighlights",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "推荐页码，默认1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "推荐每页条数，默认15，最大100",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page",
+        "type": "integer",
+        "required": false,
+        "hint": "兼容旧页码；传入时优先于page_num",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "per_page",
+        "type": "integer",
+        "required": false,
+        "hint": "兼容旧每页条数；传入时优先于page_size",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "hint": "展示标题或highlight_videos_name模糊查询，最长255字符",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录token原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效token和后台绑定。按created_at倒序分页，可按展示标题或原始视频名称模糊搜索。推荐page_num/page_size；兼容page/per_page，旧参数同时存在时优先。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316737e0"
+  },
+  {
+    "id": 531316738,
+    "group": "用户中心",
+    "name": "用户中心统计",
+    "method": "GET",
+    "path": "/api/v1/user/statistics",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "business_type",
+        "type": "string",
+        "required": false,
+        "hint": "原订单业务类型筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "start_time",
+        "type": "string",
+        "required": false,
+        "hint": "下单时间起点，须与 end_time 同传，格式 Y-m-d H:i:s",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "end_time",
+        "type": "string",
+        "required": false,
+        "hint": "下单时间终点，须与 start_time 同传",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [],
+    "description": "权限 mini.auth；未绑定用户统计当前微信 openid 的原订单，已绑定用户统计后台账户原数据权限与当前微信购买记录的并集并去重。本人扫码购买按微信渠道实付及成功退款金额统计，旧单缺少渠道快照时回退业务金额；后台账户可见创建人范围及超管全量统计保持原业务金额口径，该范围优先于微信本人购买口径。可按 business_type 和成对下单时间筛选。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316738e0"
+  },
+  {
+    "id": 531316739,
+    "group": "用户中心",
+    "name": "用户可见球馆列表",
+    "method": "GET",
+    "path": "/api/v1/user/stadiums",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "hint": "球馆名称模糊查询，最长255字符",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录token原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效token和后台绑定。返回权限并集内启用且未删除的全部球馆，不分页；支持名称模糊查询。群组共享的数据范围按现有MiniShopGroupScope规则处理。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316739e0"
+  },
+  {
+    "id": 531316740,
+    "group": "用户中心",
+    "name": "用户可见场地列表",
+    "method": "GET",
+    "path": "/api/v1/user/fields",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "stores_name",
+        "type": "string",
+        "required": false,
+        "hint": "场地名称模糊查询，最长255字符",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "shop_id",
+        "type": "integer",
+        "required": false,
+        "hint": "所属球馆ID精确筛选",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录token原值",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效token和后台绑定。返回权限并集内未删除且所属球馆启用的全部场地，不分页；支持场地名称模糊查询和球馆ID筛选。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316740e0"
+  },
+  {
+    "id": 531316741,
+    "group": "商务线索",
+    "name": "我的商务咨询列表",
+    "method": "GET",
+    "path": "/api/v2/business-leads",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "hint": "状态筛选：pending 待处理，contacted 已联系，closed 已关闭",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页条数，默认 10，最大 50",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token，不要求绑定后台账号。只查询当前微信 openid 自己提交的商务咨询，可按 pending/contacted/closed 状态筛选，按 ID 倒序分页；status 是供判断和筛选的稳定原值，status_label 按 Accept-Language 返回展示文案；每项附带最新一条用户或管理员消息。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316741e0"
+  },
+  {
+    "id": 531316742,
+    "group": "商务线索",
+    "name": "提交商务咨询线索",
+    "method": "POST",
+    "path": "/api/v2/business-leads",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "scene_type",
+        "type": "string",
+        "required": true,
+        "hint": "场景类型，例如学校/球馆/俱乐部/赛事方",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "contact",
+        "type": "string",
+        "required": true,
+        "hint": "联系人综合信息：姓名、手机号或微信，必填",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "requirement",
+        "type": "string",
+        "required": true,
+        "hint": "需求描述：场地数量、运动项目、是否需要直播录像等",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "contact_name",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "联系人姓名，前端已拆分时传",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "contact_phone",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "联系电话，前端已拆分时传",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "contact_wechat",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "微信号，前端已拆分时传",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "source_page",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "来源页面或入口标识",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "images",
+        "type": [
+          "array",
+          "null"
+        ],
+        "required": false,
+        "hint": "补充图片URL数组，最多 9 张",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token，不要求绑定后台账号。提交后在同一事务中创建商务咨询主记录、业务编号和第一条 sender_type=user 的消息；后续用户可继续追问、后台可多次回复。contact 为必填综合联系方式，拆分的姓名、电话和微信字段可选。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316742e0"
+  },
+  {
+    "id": 531316743,
+    "group": "商务线索",
+    "name": "商务咨询详情",
+    "method": "GET",
+    "path": "/api/v2/business-leads/{leadId}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "leadId",
+        "type": "integer",
+        "required": true,
+        "hint": "商务咨询ID",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token，不要求绑定后台账号。只能按 leadId 查看当前微信 openid 自己提交的咨询，其他用户的 ID 按不存在处理；响应返回联系方式、需求、状态、附件以及按消息 ID 正序排列的完整用户/管理员沟通记录。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316743e0"
+  },
+  {
+    "id": 531316744,
+    "group": "商务线索",
+    "name": "商务咨询继续追问",
+    "method": "POST",
+    "path": "/api/v2/business-leads/{leadId}/messages",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "leadId",
+        "type": "integer",
+        "required": true,
+        "hint": "商务咨询ID",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "content",
+        "type": "string",
+        "required": true,
+        "hint": "追问内容",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "images",
+        "type": [
+          "array",
+          "null"
+        ],
+        "required": false,
+        "hint": "补充图片URL数组，最多 9 张",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token，不要求绑定后台账号。当前微信用户只能向自己的且未关闭的商务咨询追加消息，content 必填、图片最多 9 张；消息写入和 contacted 重置为 pending 在同一事务内完成，并通过行锁避免与后台关闭操作并发冲突。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316744e0"
+  },
+  {
+    "id": 531316745,
+    "group": "客服",
+    "name": "常见问题列表",
+    "method": "GET",
+    "path": "/api/v2/faqs",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "category",
+        "type": "string",
+        "required": false,
+        "hint": "问题分类",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "keyword",
+        "type": "string",
+        "required": false,
+        "hint": "问题关键字",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token，不要求绑定后台账号。只返回后台启用状态的常见问题，可按 category 精确筛选，或用 keyword 同时模糊匹配问题和答案；结果按 sort 升序、ID 倒序返回，不分页，并在 data.total 返回命中数量。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316745e0"
+  },
+  {
+    "id": 531316746,
+    "group": "客服",
+    "name": "我的客服问题列表",
+    "method": "GET",
+    "path": "/api/v2/customer-service/tickets",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "hint": "状态筛选：pending 待回复，answered 已回复",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "question_type",
+        "type": "string",
+        "required": false,
+        "hint": "问题类型",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页条数，默认 10，最大 50",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token 且已绑定至少一个后台账号。只查询当前微信 openid 自己提交的客服问题，可按 pending/answered 状态和 question_type 筛选，按 ID 倒序分页；status 是供判断和筛选的稳定原值，status_label 按 Accept-Language 返回展示文案；每项包含最新一条用户或管理员消息。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316746e0"
+  },
+  {
+    "id": 531316747,
+    "group": "客服",
+    "name": "提交客服问题",
+    "method": "POST",
+    "path": "/api/v2/customer-service/tickets",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "question_type",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "问题类型：device/live/recording/sport_mode/other 等",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "hint": "问题标题，必填",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "content",
+        "type": "string",
+        "required": true,
+        "hint": "问题描述，必填",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "question_images",
+        "type": [
+          "array",
+          "null"
+        ],
+        "required": false,
+        "hint": "提问图片URL数组，最多 9 张",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "contact_name",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "联系人姓名",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "contact_phone",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "联系电话",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "contact_wechat",
+        "type": [
+          "string",
+          "null"
+        ],
+        "required": false,
+        "hint": "微信号",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token 且已绑定至少一个后台账号。提交后在同一事务中创建客服问题主记录、工单编号和第一条 sender_type=user 的消息；title、content 必填，问题类型、联系人信息和最多 9 张图片可选，后续支持用户追问和后台回复。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316747e0"
+  },
+  {
+    "id": 531316748,
+    "group": "客服",
+    "name": "客服问题详情",
+    "method": "GET",
+    "path": "/api/v2/customer-service/tickets/{ticketId}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "ticketId",
+        "type": "integer",
+        "required": true,
+        "hint": "客服问题ID",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token 且已绑定至少一个后台账号。只能按 ticketId 查看当前微信 openid 自己提交的客服问题，其他用户的 ID 按不存在处理；响应包含问题、后台最终答复字段以及按消息 ID 正序排列的完整沟通记录。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316748e0"
+  },
+  {
+    "id": 531316749,
+    "group": "客服",
+    "name": "客服问题继续追问",
+    "method": "POST",
+    "path": "/api/v2/customer-service/tickets/{ticketId}/messages",
+    "safe": false,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "ticketId",
+        "type": "integer",
+        "required": true,
+        "hint": "客服问题ID",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录 token 原值，不要填写 Bearer 前缀。",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "content",
+        "type": "string",
+        "required": true,
+        "hint": "追问内容",
+        "default": null
+      },
+      {
+        "loc": "body",
+        "name": "images",
+        "type": [
+          "array",
+          "null"
+        ],
+        "required": false,
+        "hint": "补充图片URL数组，最多 9 张",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序 token 且已绑定至少一个后台账号。当前微信用户只能向自己的客服问题追加追问，content 必填、图片最多 9 张；消息写入和 answered 重置为 pending 在同一事务内完成，并通过行锁避免并发状态覆盖。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316749e0"
+  },
+  {
+    "id": 531316750,
+    "group": "设备",
+    "name": "我的设备列表",
+    "method": "GET",
+    "path": "/api/v2/devices",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "keyword",
+        "type": "string",
+        "required": false,
+        "hint": "设备名称或设备序列号模糊搜索，最多100个字符",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "device_type",
+        "type": "string",
+        "required": false,
+        "hint": "设备类型精确筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "status",
+        "type": "string",
+        "required": false,
+        "hint": "按数据库设备原始状态精确筛选：online、offline、maintenance、error；该筛选不按心跳重新计算实时在线状态",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "link_status",
+        "type": "string",
+        "required": false,
+        "hint": "关联状态：linked已关联、unlinked未关联",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "shop_id",
+        "type": "integer",
+        "required": false,
+        "hint": "场馆ID精确筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "store_id",
+        "type": "integer",
+        "required": false,
+        "hint": "场地ID精确筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页条数，默认15，最大100",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录token原值，不要填写Bearer前缀",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序token且已绑定后台用户。接口不使用后台rbac.api按钮权限；数据范围是全部绑定后台账号的自己及后代创建人范围并集，加这些账号所在群组共享场馆下的设备。任一绑定账号是有效super_admin时可查看全部未删除设备。列表只分页主设备(parent_id=0)，有权查看的副设备放在children；搜索或筛选命中有权查看的副设备时也返回对应主设备。默认不限制link_status。前端展示主设备及children副设备的在线或离线状态时，必须统一使用各设备自己的is_online字段，不得根据status判断。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316750e0"
+  },
+  {
+    "id": 531316751,
+    "group": "设备",
+    "name": "设备详情",
+    "method": "GET",
+    "path": "/api/v2/devices/{deviceId}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "deviceId",
+        "type": "integer",
+        "required": true,
+        "hint": "设备ID",
+        "default": null
+      },
+      {
+        "loc": "header",
+        "name": "token",
+        "type": "string",
+        "required": true,
+        "hint": "小程序登录token原值，不要填写Bearer前缀",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "需要有效小程序token且已绑定后台用户。详情使用与列表完全相同的数据范围，支持查询有权查看的主设备或副设备。前端展示设备在线或离线时，必须使用is_online字段，不得根据status判断。设备不存在或已删除返回404；设备存在但不在当前小程序绑定账号权限并集和群组共享范围内时返回403。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316751e0"
+  },
+  {
+    "id": 531316752,
+    "group": "产品",
+    "name": "产品列表",
+    "method": "GET",
+    "path": "/api/v2/products",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "query",
+        "name": "keyword",
+        "type": "string",
+        "required": false,
+        "hint": "中英文产品名称、销售型号、中英文副标题、归属产线或中英文说明关键字",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "tag",
+        "type": "string",
+        "required": false,
+        "hint": "中英文标签精确筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "product_type",
+        "type": "string",
+        "required": false,
+        "hint": "产品类型筛选：camera摄像机、server服务器",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "product_status",
+        "type": "string",
+        "required": false,
+        "hint": "产品研发状态筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "product_line",
+        "type": "string",
+        "required": false,
+        "hint": "归属产线精确筛选",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_num",
+        "type": "integer",
+        "required": false,
+        "hint": "页码，默认 1",
+        "default": null
+      },
+      {
+        "loc": "query",
+        "name": "page_size",
+        "type": "integer",
+        "required": false,
+        "hint": "每页条数，默认 10，最大 50",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口，不需要小程序 token；只返回后台 status=enabled 且未软删除的产品型号。每行代表一个销售型号，同一产品名称可能出现多条。按 weight 倒序、sort 正序展示，并返回公司产品清单展示字段。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316752e0"
+  },
+  {
+    "id": 531316753,
+    "group": "产品",
+    "name": "产品详情",
+    "method": "GET",
+    "path": "/api/v2/products/{productId}",
+    "safe": true,
+    "fields": [
+      {
+        "loc": "path",
+        "name": "productId",
+        "type": "integer",
+        "required": true,
+        "hint": "产品ID，即 mini_product_id",
+        "default": null
+      }
+    ],
+    "status": 200,
+    "code": 0,
+    "keys": [
+      "code",
+      "message",
+      "data"
+    ],
+    "description": "公开接口，不需要小程序 token；只能查看后台 status=enabled 且未软删除的产品型号。返回公司产品清单展示字段、图片、介绍视频和详情。",
+    "doc": "https://s.apifox.cn/142802b9-bcb0-4400-9d8e-b3ddc6eb10c0/531316753e0"
+  }
+]
